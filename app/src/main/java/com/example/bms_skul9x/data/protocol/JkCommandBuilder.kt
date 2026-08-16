@@ -21,6 +21,8 @@ object JkCommandBuilder {
     const val COMMAND_CHARGE_MOS: Byte = 0x1D.toByte()
     const val COMMAND_DISCHARGE_MOS: Byte = 0x1E.toByte()
     const val COMMAND_BALANCER: Byte = 0x1F.toByte()
+    const val COMMAND_AUTH_PASSWORD: Byte = 0x05.toByte()
+    const val COMMAND_MODIFY_PASSWORD: Byte = 0x06.toByte()
 
     const val FRAME_SIZE = 20
 
@@ -89,5 +91,69 @@ object JkCommandBuilder {
     fun buildToggleBalancer(enabled: Boolean): ByteArray {
         val value = if (enabled) 1L else 0L
         return buildFrame(address = COMMAND_BALANCER, value = value, length = 1)
+    }
+
+    /**
+     * Builds a 20-byte password authentication / verification frame (0x05).
+     *
+     * @param password Password string (e.g. "1234").
+     * @return 20-byte frame with ASCII encoded password and calculated CRC.
+     */
+    fun buildPasswordAuthFrame(password: String): ByteArray {
+        val frame = ByteArray(FRAME_SIZE)
+        // Preamble AA 55 90 EB
+        frame[0] = 0xAA.toByte()
+        frame[1] = 0x55.toByte()
+        frame[2] = 0x90.toByte()
+        frame[3] = 0xEB.toByte()
+        // Command 0x05
+        frame[4] = COMMAND_AUTH_PASSWORD
+        val pwdBytes = password.toByteArray(Charsets.US_ASCII)
+        frame[5] = pwdBytes.size.toByte()
+        for (i in pwdBytes.indices) {
+            if (6 + i < FRAME_SIZE - 1) {
+                frame[6 + i] = pwdBytes[i]
+            }
+        }
+        // Bytes 10..18 zero padded by default
+        // CRC at byte 19
+        frame[19] = JkChecksum.calculate(frame, 0, FRAME_SIZE - 1)
+        return frame
+    }
+
+    /**
+     * Builds a 20-byte parameter / password modification frame (0x06).
+     *
+     * @param oldPassword Current password string.
+     * @param newPassword New password string.
+     * @return 20-byte frame with old and new passwords encoded and calculated CRC.
+     */
+    fun buildChangePasswordFrame(oldPassword: String, newPassword: String): ByteArray {
+        val frame = ByteArray(FRAME_SIZE)
+        // Preamble AA 55 90 EB
+        frame[0] = 0xAA.toByte()
+        frame[1] = 0x55.toByte()
+        frame[2] = 0x90.toByte()
+        frame[3] = 0xEB.toByte()
+        // Command 0x06
+        frame[4] = COMMAND_MODIFY_PASSWORD
+        val oldBytes = oldPassword.toByteArray(Charsets.US_ASCII)
+        val newBytes = newPassword.toByteArray(Charsets.US_ASCII)
+        frame[5] = (oldBytes.size + newBytes.size).toByte()
+        for (i in oldBytes.indices) {
+            if (6 + i < FRAME_SIZE - 1) {
+                frame[6 + i] = oldBytes[i]
+            }
+        }
+        val newOffset = 6 + oldBytes.size
+        for (i in newBytes.indices) {
+            if (newOffset + i < FRAME_SIZE - 1) {
+                frame[newOffset + i] = newBytes[i]
+            }
+        }
+        // Bytes up to 18 zero padded
+        // CRC at byte 19
+        frame[19] = JkChecksum.calculate(frame, 0, FRAME_SIZE - 1)
+        return frame
     }
 }

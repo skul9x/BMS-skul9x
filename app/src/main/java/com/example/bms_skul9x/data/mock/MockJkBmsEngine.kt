@@ -1,6 +1,7 @@
 package com.example.bms_skul9x.data.mock
 
 import com.example.bms_skul9x.data.protocol.JkChecksum
+import com.example.bms_skul9x.data.protocol.JkCommandBuilder
 import com.example.bms_skul9x.data.protocol.model.JkProtocolVersion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +34,9 @@ class MockJkBmsEngine(
     var dischargeMos: Boolean = true,
     var balancer: Boolean = true,
     var errorBitmask: Long = 0L,
-    var stateOfHealth: Int = 99
+    var stateOfHealth: Int = 99,
+    var currentPassword: String = "1234",
+    var isOpenFirmware: Boolean = false
 ) {
 
     companion object {
@@ -155,8 +158,6 @@ class MockJkBmsEngine(
 
         // 8. Balancing Bitmap & Balancing Current (138 + offset)
         writeUint32LE(frame, 138 + offset, balancingBitmap)
-        // Also balancing current in upper/lower fields if needed
-        writeInt16LE(frame, 138 + offset, balancingCurrentMa.toShort())
 
         // 9. State of Charge (141 + offset, 1 byte uint8)
         frame[141 + offset] = stateOfCharge.coerceIn(0, 100).toByte()
@@ -256,5 +257,83 @@ class MockJkBmsEngine(
 
     private fun writeInt32LE(data: ByteArray, index: Int, value: Int) {
         writeUint32LE(data, index, value.toLong())
+    }
+
+    /**
+     * Processes incoming BLE command frames (such as auth 0x05, password modify 0x06,
+     * switch toggles, telemetry queries) simulating hardware responses.
+     */
+    fun processIncomingCommand(frame: ByteArray): Result<Unit> {
+        if (frame.size < JkCommandBuilder.FRAME_SIZE) {
+            return Result.failure(IllegalArgumentException("Frame too short"))
+        }
+
+        // Validate Preamble (0xAA 0x55 0x90 0xEB)
+        if (frame[0] != 0xAA.toByte() || frame[1] != 0x55.toByte() ||
+            frame[2] != 0x90.toByte() || frame[3] != 0xEB.toByte()
+        ) {
+            return Result.failure(IllegalArgumentException("Invalid command frame preamble"))
+        }
+
+        // Validate Checksum
+        val calculatedCrc = JkChecksum.calculate(frame, 0, frame.size - 1)
+        if (frame[frame.size - 1] != calculatedCrc) {
+            return Result.failure(IllegalArgumentException("Invalid command frame checksum"))
+        }
+
+        val cmd = frame[4]
+        val len = frame[5].toInt() and 0xFF
+
+        return when (cmd) {
+            JkCommandBuilder.COMMAND_AUTH_PASSWORD -> {
+                if (isOpenFirmware) {
+                    Result.success(Unit)
+                } else {
+                    val pwdBytes = frame.copyOfRange(6, 6 + len)
+                    val incomingPassword = String(pwdBytes, Charsets.US_ASCII)
+                    if (incomingPassword == currentPassword) {
+                        Result.success(Unit)
+                    } else {
+                        Result.failure(IllegalArgumentException("Invalid BMS Password"))
+                    }
+                }
+            }
+            JkCommandBuilder.COMMAND_MODIFY_PASSWORD -> {
+                val payload = frame.copyOfRange(6, 6 + len)
+                val fullStr = String(payload, Charsets.US_ASCII)
+                if (fullStr.startsWith(currentPassword)) {
+                    val newPwd = fullStr.substring(currentPassword.length)
+                    if (newPwd.isNotEmpty()) {
+                        currentPassword = newPwd
+                        Result.success(Unit)
+                    } else {
+                        Result.failure(IllegalArgumentException("New password cannot be empty"))
+                    }
+                } else {
+                    Result.failure(IllegalArgumentException("Invalid BMS Password"))
+                }
+            }
+            JkCommandBuilder.COMMAND_CHARGE_MOS -> {
+                val enable = frame[6].toInt() != 0
+                chargeMos = enable
+                Result.success(Unit)
+            }
+            JkCommandBuilder.COMMAND_DISCHARGE_MOS -> {
+                val enable = frame[6].toInt() != 0
+                dischargeMos = enable
+                Result.success(Unit)
+            }
+            JkCommandBuilder.COMMAND_BALANCER -> {
+                val enable = frame[6].toInt() != 0
+                balancer = enable
+                Result.success(Unit)
+            }
+            JkCommandBuilder.COMMAND_CELL_INFO, JkCommandBuilder.COMMAND_DEVICE_INFO -> {
+                Result.success(Unit)
+            }
+            else -> {
+                Result.success(Unit)
+            }
+        }
     }
 }

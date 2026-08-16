@@ -75,6 +75,16 @@ import com.example.bms_skul9x.ui.viewmodel.BmsUiIntent
 import com.example.bms_skul9x.ui.viewmodel.BmsUiState
 import java.util.Locale
 
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockReset
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.VpnKey
+import com.example.bms_skul9x.domain.model.BmsPasswordType
+import com.example.bms_skul9x.ui.components.BmsPasswordDialog
+import com.example.bms_skul9x.ui.components.ChangePasswordDialog
+
 /**
  * Modern Material 3 Realtime BMS Telemetry Dashboard Screen.
  *
@@ -93,6 +103,7 @@ fun BmsDashboardScreen(
 ) {
     var showDisconnectDialog by remember { mutableStateOf(false) }
     val telemetry = uiState.telemetry
+    val targetMac = uiState.selectedDevice?.address ?: ""
 
     Scaffold(
         modifier = modifier
@@ -134,6 +145,15 @@ fun BmsDashboardScreen(
                     }
                 },
                 actions = {
+                    // Security & Password Settings
+                    IconButton(onClick = { onIntent(BmsUiIntent.ShowSecurityDialog(true)) }) {
+                        Icon(
+                            imageVector = Icons.Default.Key,
+                            contentDescription = "Security Settings",
+                            tint = CyanAccent
+                        )
+                    }
+
                     IconButton(onClick = { onIntent(BmsUiIntent.RefreshTelemetry) }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
@@ -234,6 +254,15 @@ fun BmsDashboardScreen(
                 isConnected = uiState.isConnected,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            // 6. Security & Password Settings Card
+            SecuritySettingsCard(
+                macAddress = targetMac,
+                isConnected = uiState.isConnected,
+                onOpenChangePassword = { type -> onIntent(BmsUiIntent.OpenChangePasswordDialog(type)) },
+                onOpenSecurityDialog = { onIntent(BmsUiIntent.ShowSecurityDialog(true)) },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 
@@ -289,6 +318,304 @@ fun BmsDashboardScreen(
             shape = RoundedCornerShape(16.dp)
         )
     }
+
+    // Security & Passwords Options Dialog
+    if (uiState.showSecurityDialog) {
+        SecuritySettingsDialog(
+            macAddress = targetMac,
+            onDismiss = { onIntent(BmsUiIntent.ShowSecurityDialog(false)) },
+            onChangePin = { type ->
+                onIntent(BmsUiIntent.ShowSecurityDialog(false))
+                onIntent(BmsUiIntent.OpenChangePasswordDialog(type))
+            },
+            onForgetPassword = { type ->
+                onIntent(BmsUiIntent.ForgetPassword(targetMac, type))
+            }
+        )
+    }
+
+    // Modify BMS Password Dialog (0x06 frame)
+    if (uiState.showChangePasswordDialog) {
+        ChangePasswordDialog(
+            macAddress = targetMac,
+            initialPasswordType = uiState.changePasswordType,
+            isSubmitting = uiState.isChangingPassword,
+            errorMessage = uiState.changePasswordError,
+            onDismiss = { onIntent(BmsUiIntent.DismissChangePasswordDialog) },
+            onConfirm = { oldPwd, newPwd, type ->
+                onIntent(BmsUiIntent.ChangePassword(targetMac, oldPwd, newPwd, type))
+            }
+        )
+    }
+
+    // Re-authentication / Password Prompt Dialog
+    if (uiState.showPasswordDialog && uiState.pendingAuthDevice != null) {
+        BmsPasswordDialog(
+            device = uiState.pendingAuthDevice,
+            initialPassword = uiState.savedPasswordForPendingDevice ?: "",
+            errorMessage = uiState.passwordError,
+            onDismiss = { onIntent(BmsUiIntent.DismissPasswordDialog) },
+            onConfirm = { pwd, remember ->
+                onIntent(BmsUiIntent.SubmitPassword(uiState.pendingAuthDevice, pwd, remember))
+            }
+        )
+    }
+}
+
+/**
+ * Security tile displaying authentication status and quick access to password settings.
+ */
+@Composable
+fun SecuritySettingsCard(
+    macAddress: String,
+    isConnected: Boolean,
+    onOpenChangePassword: (BmsPasswordType) -> Unit,
+    onOpenSecurityDialog: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.wrapContentHeight(),
+        shape = RoundedCornerShape(16.dp),
+        color = CardSurface,
+        border = BorderStroke(1.dp, CardBorder)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Security,
+                        contentDescription = "Security",
+                        tint = EmeraldGreen,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Security & PIN Management",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                        ),
+                        color = TextPrimary
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = EmeraldGreen.copy(alpha = 0.15f),
+                    border = BorderStroke(1.dp, EmeraldGreen.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        text = "🔒 Verified",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp,
+                            platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                        ),
+                        color = EmeraldGreen,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = "Target Device MAC: $macAddress",
+                style = MaterialTheme.typography.bodySmall.copy(
+                    platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                ),
+                color = TextSecondary
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { onOpenChangePassword(BmsPasswordType.CONNECTION) },
+                    enabled = isConnected,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CyanAccent),
+                    border = BorderStroke(1.dp, if (isConnected) CyanAccent else CardBorder),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Key,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = if (isConnected) CyanAccent else TextSecondary
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Change PIN",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                        ),
+                        maxLines = 1
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onOpenSecurityDialog,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
+                    border = BorderStroke(1.dp, CardBorder),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DeleteSweep,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Options...",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Modal Dialog providing full security management choices (Change PINs, Forget PINs).
+ */
+@Composable
+fun SecuritySettingsDialog(
+    macAddress: String,
+    onDismiss: () -> Unit,
+    onChangePin: (BmsPasswordType) -> Unit,
+    onForgetPassword: (BmsPasswordType?) -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Default.Security,
+                contentDescription = "Security Options",
+                tint = CyanAccent,
+                modifier = Modifier.size(32.dp)
+            )
+        },
+        title = {
+            Text(
+                text = "Security & PIN Options",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                ),
+                color = TextPrimary
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Device: $macAddress",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        platformStyle = @Suppress("DEPRECATION") PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    color = TextSecondary
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Action 1: Change Connection PIN
+                OutlinedButton(
+                    onClick = { onChangePin(BmsPasswordType.CONNECTION) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CyanAccent),
+                    border = BorderStroke(1.dp, CyanAccent)
+                ) {
+                    Icon(imageVector = Icons.Default.Key, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Change Connection PIN (4 Digits)")
+                }
+
+                // Action 2: Change Admin PIN
+                OutlinedButton(
+                    onClick = { onChangePin(BmsPasswordType.ADMIN) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CyanAccent),
+                    border = BorderStroke(1.dp, CardBorder)
+                ) {
+                    Icon(imageVector = Icons.Default.LockReset, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Change Admin PIN (6 Digits)")
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Action 3: Forget Connection PIN
+                OutlinedButton(
+                    onClick = {
+                        onForgetPassword(BmsPasswordType.CONNECTION)
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AmberWarning),
+                    border = BorderStroke(1.dp, CardBorder)
+                ) {
+                    Text("Forget Connection PIN")
+                }
+
+                // Action 4: Forget Admin PIN
+                OutlinedButton(
+                    onClick = {
+                        onForgetPassword(BmsPasswordType.ADMIN)
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AmberWarning),
+                    border = BorderStroke(1.dp, CardBorder)
+                ) {
+                    Text("Forget Admin PIN")
+                }
+
+                // Action 5: Forget All Saved PINs
+                OutlinedButton(
+                    onClick = {
+                        onForgetPassword(null)
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CoralRed),
+                    border = BorderStroke(1.dp, CoralRed)
+                ) {
+                    Text("Forget All Saved PINs")
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = TextSecondary)
+            }
+        },
+        containerColor = CardSurfaceElevated,
+        shape = RoundedCornerShape(16.dp)
+    )
 }
 
 /**

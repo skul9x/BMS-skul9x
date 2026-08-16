@@ -118,18 +118,26 @@ class BmsRepositoryImpl(
     }
 
     override fun connect(macAddress: String, enableAutoReconnect: Boolean): Boolean {
+        return connect(macAddress, null, enableAutoReconnect)
+    }
+
+    override fun connect(macAddress: String, password: String?, enableAutoReconnect: Boolean): Boolean {
         if (macAddress == MockJkBmsEngine.DEMO_MAC_ADDRESS) {
             startDemoSimulation()
             return true
         }
 
         stopDemoSimulation()
-        return bleConnectionManager.connect(macAddress, enableAutoReconnect)
+        return bleConnectionManager.connect(macAddress, password, enableAutoReconnect)
     }
 
     override fun connect(device: BluetoothDevice, enableAutoReconnect: Boolean) {
+        connect(device, null, enableAutoReconnect)
+    }
+
+    override fun connect(device: BluetoothDevice, password: String?, enableAutoReconnect: Boolean) {
         stopDemoSimulation()
-        bleConnectionManager.connect(device, enableAutoReconnect)
+        bleConnectionManager.connect(device, password, enableAutoReconnect)
     }
 
     override fun disconnect() {
@@ -192,6 +200,14 @@ class BmsRepositoryImpl(
             return Result.success(Unit)
         }
         val commandBytes = JkCommandBuilder.buildToggleBalancer(enable)
+        return bleConnectionManager.sendCommand(commandBytes)
+    }
+
+    override suspend fun sendChangePasswordCommand(oldPassword: String, newPassword: String): Result<Unit> {
+        if (isDemoMode) {
+            return Result.success(Unit)
+        }
+        val commandBytes = JkCommandBuilder.buildChangePasswordFrame(oldPassword, newPassword)
         return bleConnectionManager.sendCommand(commandBytes)
     }
 

@@ -6,11 +6,16 @@ import androidx.lifecycle.viewModelScope
 import com.example.bms_skul9x.data.ble.model.BleConnectionState
 import com.example.bms_skul9x.data.ble.model.BleDeviceItem
 import com.example.bms_skul9x.data.ble.model.ReconnectStatus
+import com.example.bms_skul9x.domain.model.BmsPasswordType
+import com.example.bms_skul9x.domain.repository.BmsPasswordRepository
 import com.example.bms_skul9x.domain.repository.BmsRepository
-import com.example.bms_skul9x.domain.usecase.BmsSwitch
+import com.example.bms_skul9x.domain.usecase.ChangeBmsPasswordUseCase
+import com.example.bms_skul9x.domain.usecase.ClearSavedPasswordUseCase
 import com.example.bms_skul9x.domain.usecase.ConnectBmsUseCase
 import com.example.bms_skul9x.domain.usecase.ControlBmsSwitchUseCase
+import com.example.bms_skul9x.domain.usecase.GetSavedPasswordUseCase
 import com.example.bms_skul9x.domain.usecase.ObserveTelemetryUseCase
+import com.example.bms_skul9x.domain.usecase.SavePasswordUseCase
 import com.example.bms_skul9x.domain.usecase.ScanDevicesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,10 +29,15 @@ import kotlinx.coroutines.launch
  */
 class BmsViewModel(
     private val repository: BmsRepository,
+    private val passwordRepository: BmsPasswordRepository? = null,
     private val scanDevicesUseCase: ScanDevicesUseCase = ScanDevicesUseCase(repository),
     private val connectBmsUseCase: ConnectBmsUseCase = ConnectBmsUseCase(repository),
     private val observeTelemetryUseCase: ObserveTelemetryUseCase = ObserveTelemetryUseCase(repository),
-    private val controlBmsSwitchUseCase: ControlBmsSwitchUseCase = ControlBmsSwitchUseCase(repository)
+    private val controlBmsSwitchUseCase: ControlBmsSwitchUseCase = ControlBmsSwitchUseCase(repository),
+    private val savePasswordUseCase: SavePasswordUseCase? = passwordRepository?.let { SavePasswordUseCase(it) },
+    private val getSavedPasswordUseCase: GetSavedPasswordUseCase? = passwordRepository?.let { GetSavedPasswordUseCase(it) },
+    private val clearSavedPasswordUseCase: ClearSavedPasswordUseCase? = passwordRepository?.let { ClearSavedPasswordUseCase(it) },
+    private val changeBmsPasswordUseCase: ChangeBmsPasswordUseCase? = passwordRepository?.let { ChangeBmsPasswordUseCase(repository, it) }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BmsUiState())
@@ -58,14 +68,38 @@ class BmsViewModel(
                 _uiState.update { state ->
                     val userMessage = when (connectionState) {
                         is BleConnectionState.Error -> connectionState.message
+                        is BleConnectionState.AuthFailed -> connectionState.reason
                         else -> state.userMessage
                     }
-                    val isError = connectionState is BleConnectionState.Error || (state.isError && userMessage != null)
+                    val isError = connectionState is BleConnectionState.Error ||
+                            connectionState is BleConnectionState.AuthFailed ||
+                            (state.isError && userMessage != null)
+
+                    val showPasswordDialog = when (connectionState) {
+                        is BleConnectionState.AuthFailed -> true
+                        is BleConnectionState.Ready -> false
+                        else -> state.showPasswordDialog
+                    }
+
+                    val pendingAuthDevice = when (connectionState) {
+                        is BleConnectionState.AuthFailed -> state.selectedDevice ?: state.pendingAuthDevice
+                        is BleConnectionState.Ready -> null
+                        else -> state.pendingAuthDevice
+                    }
+
+                    val passwordError = when (connectionState) {
+                        is BleConnectionState.AuthFailed -> connectionState.reason.ifEmpty { "Incorrect PIN" }
+                        is BleConnectionState.Ready -> null
+                        else -> state.passwordError
+                    }
 
                     state.copy(
                         connectionState = connectionState,
                         userMessage = userMessage,
-                        isError = isError
+                        isError = isError,
+                        showPasswordDialog = showPasswordDialog,
+                        pendingAuthDevice = pendingAuthDevice,
+                        passwordError = passwordError
                     )
                 }
             }
@@ -130,12 +164,191 @@ class BmsViewModel(
             }
 
             is BmsUiIntent.SelectDevice -> {
-                _uiState.update { it.copy(selectedDevice = intent.device) }
-                scanDevicesUseCase.stopScan()
-                if (intent.device.device != null) {
-                    connectBmsUseCase.connect(intent.device.device)
+                if (passwordRepository != null) {
+                    onIntent(BmsUiIntent.RequestConnect(intent.device))
                 } else {
-                    connectBmsUseCase.connect(intent.device.address)
+                    _uiState.update { it.copy(selectedDevice = intent.device) }
+                    scanDevicesUseCase.stopScan()
+                    if (intent.device.device != null) {
+                        connectBmsUseCase.connect(intent.device.device)
+                    } else {
+                        connectBmsUseCase.connect(intent.device.address)
+                    }
+                }
+            }
+
+            is BmsUiIntent.RequestConnect -> {
+                scanDevicesUseCase.stopScan()
+                if (passwordRepository != null) {
+                    viewModelScope.launch {
+                        val savedPassword = passwordRepository.getSavedPassword(
+                            intent.device.address,
+                            BmsPasswordType.CONNECTION
+                        )
+                        if (savedPassword != null) {
+                            _uiState.update {
+                                it.copy(
+                                    selectedDevice = intent.device,
+                                    showPasswordDialog = false,
+                                    pendingAuthDevice = null,
+                                    savedPasswordForPendingDevice = savedPassword,
+                                    passwordError = null
+                                )
+                            }
+                            if (intent.device.device != null) {
+                                connectBmsUseCase.connect(intent.device.device, savedPassword)
+                            } else {
+                                connectBmsUseCase.connect(intent.device.address, savedPassword)
+                            }
+                        } else {
+                            _uiState.update {
+                                it.copy(
+                                    showPasswordDialog = true,
+                                    pendingAuthDevice = intent.device,
+                                    savedPasswordForPendingDevice = null,
+                                    passwordError = null
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    _uiState.update { it.copy(selectedDevice = intent.device) }
+                    if (intent.device.device != null) {
+                        connectBmsUseCase.connect(intent.device.device)
+                    } else {
+                        connectBmsUseCase.connect(intent.device.address)
+                    }
+                }
+            }
+
+            is BmsUiIntent.SubmitPassword -> {
+                scanDevicesUseCase.stopScan()
+                viewModelScope.launch {
+                    if (intent.remember && passwordRepository != null) {
+                        passwordRepository.savePassword(
+                            intent.device.address,
+                            intent.password,
+                            BmsPasswordType.CONNECTION,
+                            true
+                        )
+                    }
+                    _uiState.update {
+                        it.copy(
+                            showPasswordDialog = false,
+                            pendingAuthDevice = null,
+                            selectedDevice = intent.device,
+                            passwordError = null
+                        )
+                    }
+                    if (intent.device.device != null) {
+                        connectBmsUseCase.connect(intent.device.device, intent.password)
+                    } else {
+                        connectBmsUseCase.connect(intent.device.address, intent.password)
+                    }
+                }
+            }
+
+            is BmsUiIntent.DismissPasswordDialog -> {
+                _uiState.update {
+                    it.copy(
+                        showPasswordDialog = false,
+                        pendingAuthDevice = null,
+                        passwordError = null
+                    )
+                }
+            }
+
+            is BmsUiIntent.ForgetPassword -> {
+                viewModelScope.launch {
+                    if (intent.type != null) {
+                        passwordRepository?.clearPassword(intent.macAddress, intent.type)
+                    } else {
+                        passwordRepository?.clearAllPasswords(intent.macAddress)
+                    }
+                    _uiState.update {
+                        it.copy(
+                            userMessage = "Saved password cleared for ${intent.macAddress}",
+                            isError = false
+                        )
+                    }
+                }
+            }
+
+            is BmsUiIntent.ForgetDevicePassword -> {
+                viewModelScope.launch {
+                    if (intent.type != null) {
+                        passwordRepository?.clearPassword(intent.macAddress, intent.type)
+                    } else {
+                        passwordRepository?.clearAllPasswords(intent.macAddress)
+                    }
+                    _uiState.update {
+                        it.copy(
+                            userMessage = "Saved password cleared for ${intent.macAddress}",
+                            isError = false
+                        )
+                    }
+                }
+            }
+
+            is BmsUiIntent.OpenChangePasswordDialog -> {
+                _uiState.update {
+                    it.copy(
+                        showChangePasswordDialog = true,
+                        changePasswordType = intent.type,
+                        changePasswordError = null
+                    )
+                }
+            }
+
+            is BmsUiIntent.DismissChangePasswordDialog -> {
+                _uiState.update {
+                    it.copy(
+                        showChangePasswordDialog = false,
+                        changePasswordError = null,
+                        isChangingPassword = false
+                    )
+                }
+            }
+
+            is BmsUiIntent.ShowSecurityDialog -> {
+                _uiState.update { it.copy(showSecurityDialog = intent.show) }
+            }
+
+            is BmsUiIntent.ChangePassword -> {
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isChangingPassword = true, changePasswordError = null) }
+                    val useCase = changeBmsPasswordUseCase ?: (passwordRepository?.let {
+                        ChangeBmsPasswordUseCase(repository, it)
+                    } ?: ChangeBmsPasswordUseCase(repository, object : BmsPasswordRepository {
+                        override suspend fun getSavedPassword(macAddress: String, type: BmsPasswordType): String? = null
+                        override suspend fun savePassword(macAddress: String, password: String, type: BmsPasswordType, remember: Boolean) {}
+                        override suspend fun clearPassword(macAddress: String, type: BmsPasswordType) {}
+                        override suspend fun clearAllPasswords(macAddress: String) {}
+                        override suspend fun isPasswordSaved(macAddress: String, type: BmsPasswordType): Boolean = false
+                    }))
+
+                    val result = useCase(intent.macAddress, intent.oldPassword, intent.newPassword, intent.type)
+                    if (result.isSuccess) {
+                        _uiState.update {
+                            it.copy(
+                                isChangingPassword = false,
+                                showChangePasswordDialog = false,
+                                changePasswordError = null,
+                                userMessage = "BMS PIN updated successfully",
+                                isError = false
+                            )
+                        }
+                    } else {
+                        val errorMsg = result.exceptionOrNull()?.message ?: "Failed to modify password on BMS"
+                        _uiState.update {
+                            it.copy(
+                                isChangingPassword = false,
+                                changePasswordError = errorMsg,
+                                userMessage = "Password change failed: $errorMsg",
+                                isError = true
+                            )
+                        }
+                    }
                 }
             }
 
@@ -265,10 +478,19 @@ class BmsViewModel(
                 it.copy(userMessage = "$actionName command sent successfully", isError = false)
             }
         } else {
-            _uiState.update {
-                it.copy(
-                    userMessage = "$actionName failed: ${result.exceptionOrNull()?.message}",
-                    isError = true
+            val err = result.exceptionOrNull()
+            val errMsg = err?.message ?: "Command failed"
+            val isAuthErr = errMsg.contains("auth", ignoreCase = true) ||
+                    errMsg.contains("password", ignoreCase = true) ||
+                    errMsg.contains("pin", ignoreCase = true) ||
+                    errMsg.contains("permission", ignoreCase = true)
+            _uiState.update { state ->
+                state.copy(
+                    userMessage = "$actionName failed: $errMsg",
+                    isError = true,
+                    showPasswordDialog = if (isAuthErr) true else state.showPasswordDialog,
+                    pendingAuthDevice = if (isAuthErr) (state.selectedDevice ?: state.pendingAuthDevice) else state.pendingAuthDevice,
+                    passwordError = if (isAuthErr) "Authorization required: $errMsg" else state.passwordError
                 )
             }
         }

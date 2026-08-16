@@ -2,6 +2,7 @@ package com.example.bms_skul9x.ui.viewmodel
 
 import android.bluetooth.BluetoothDevice
 import com.example.bms_skul9x.data.ble.model.BleDeviceItem
+import com.example.bms_skul9x.domain.model.BmsPasswordType
 import com.example.bms_skul9x.domain.usecase.BmsSwitch
 
 /**
@@ -28,6 +29,68 @@ sealed interface BmsUiIntent {
      * Connect to a discovered [BleDeviceItem].
      */
     data class SelectDevice(val device: BleDeviceItem) : BmsUiIntent
+
+    /**
+     * Request connection to a discovered [BleDeviceItem] with saved password checking.
+     */
+    data class RequestConnect(val device: BleDeviceItem) : BmsUiIntent
+
+    /**
+     * Submit password for connection authentication.
+     */
+    data class SubmitPassword(
+        val device: BleDeviceItem,
+        val password: String,
+        val remember: Boolean = true
+    ) : BmsUiIntent
+
+    /**
+     * Dismiss password dialog and cancel authentication flow.
+     */
+    data object DismissPasswordDialog : BmsUiIntent
+
+    /**
+     * Clear saved passwords for the specified peripheral MAC address.
+     */
+    data class ForgetPassword(
+        val macAddress: String,
+        val type: BmsPasswordType? = null
+    ) : BmsUiIntent
+
+    /**
+     * Clear saved passwords for the specified peripheral MAC address (alias).
+     */
+    data class ForgetDevicePassword(
+        val macAddress: String,
+        val type: BmsPasswordType? = null
+    ) : BmsUiIntent
+
+    /**
+     * Change hardware password on BMS peripheral.
+     */
+    data class ChangePassword(
+        val macAddress: String,
+        val oldPassword: String,
+        val newPassword: String,
+        val type: BmsPasswordType = BmsPasswordType.CONNECTION
+    ) : BmsUiIntent
+
+    /**
+     * Open change password dialog.
+     */
+    data class OpenChangePasswordDialog(
+        val type: BmsPasswordType = BmsPasswordType.CONNECTION
+    ) : BmsUiIntent
+
+    /**
+     * Dismiss change password dialog.
+     */
+    data object DismissChangePasswordDialog : BmsUiIntent
+
+    /**
+     * Show or hide security settings sheet / dialog.
+     */
+    data class ShowSecurityDialog(val show: Boolean) : BmsUiIntent
 
     /**
      * Connect to a target peripheral by MAC address string.

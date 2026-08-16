@@ -318,13 +318,13 @@ class BmsRepositoryImplTest {
         verify { bleScanner.clearDiscoveredDevices() }
 
         val mockDevice = mockk<BluetoothDevice>(relaxed = true)
-        repository.connect(mockDevice, true)
-        verify { bleConnectionManager.connect(mockDevice, true) }
+        repository.connect(mockDevice, enableAutoReconnect = true)
+        verify { bleConnectionManager.connect(mockDevice, null, true) }
 
-        every { bleConnectionManager.connect("AA:BB:CC:DD:EE:FF", true) } returns true
-        val connectResult = repository.connect("AA:BB:CC:DD:EE:FF", true)
+        every { bleConnectionManager.connect("AA:BB:CC:DD:EE:FF", null, true) } returns true
+        val connectResult = repository.connect("AA:BB:CC:DD:EE:FF", enableAutoReconnect = true)
         assertThat(connectResult).isTrue()
-        verify { bleConnectionManager.connect("AA:BB:CC:DD:EE:FF", true) }
+        verify { bleConnectionManager.connect("AA:BB:CC:DD:EE:FF", null, true) }
 
         repository.disconnect()
         verify { bleConnectionManager.disconnect() }

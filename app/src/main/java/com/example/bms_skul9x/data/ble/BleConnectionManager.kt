@@ -14,12 +14,16 @@ import android.content.Context
 import android.os.Build
 import com.example.bms_skul9x.data.ble.model.BleConnectionState
 import com.example.bms_skul9x.data.ble.model.ReconnectStatus
+import com.example.bms_skul9x.data.protocol.JkCommandBuilder
+import com.example.bms_skul9x.data.protocol.JkFrameParser
+import com.example.bms_skul9x.data.protocol.model.AuthResult
 import com.example.bms_skul9x.util.BlePermissionHelper
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -28,7 +32,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Robust, lifecycle-aware Bluetooth Low Energy (BLE) connection manager for JK-BMS devices.
@@ -69,6 +75,9 @@ class BleConnectionManager(
 
     @Volatile
     private var targetDevice: BluetoothDevice? = null
+
+    @Volatile
+    private var targetPassword: String? = null
 
     @Volatile
     private var isManualDisconnect = false
@@ -130,7 +139,15 @@ class BleConnectionManager(
      * Connects to a target BLE device by [BluetoothDevice] reference.
      */
     fun connect(device: BluetoothDevice, enableAutoReconnect: Boolean = true) {
+        connect(device, password = null, enableAutoReconnect = enableAutoReconnect)
+    }
+
+    /**
+     * Connects to a target BLE device by [BluetoothDevice] reference with a specified password.
+     */
+    fun connect(device: BluetoothDevice, password: String?, enableAutoReconnect: Boolean = true) {
         targetDevice = device
+        targetPassword = password
         autoReconnectEnabled = enableAutoReconnect
         isManualDisconnect = false
         reconnectJob?.cancel()
@@ -143,6 +160,13 @@ class BleConnectionManager(
      * Connects to a target BLE device by MAC address string (e.g. "AA:BB:CC:DD:EE:FF").
      */
     fun connect(macAddress: String, enableAutoReconnect: Boolean = true): Boolean {
+        return connect(macAddress, password = null, enableAutoReconnect = enableAutoReconnect)
+    }
+
+    /**
+     * Connects to a target BLE device by MAC address string with a specified password.
+     */
+    fun connect(macAddress: String, password: String?, enableAutoReconnect: Boolean = true): Boolean {
         val adapter = bluetoothAdapter ?: return false
         if (!BluetoothAdapter.checkBluetoothAddress(macAddress)) return false
 
@@ -151,7 +175,7 @@ class BleConnectionManager(
         } catch (_: Exception) {
             return false
         }
-        connect(device, enableAutoReconnect)
+        connect(device, password, enableAutoReconnect)
         return true
     }
 
@@ -263,7 +287,7 @@ class BleConnectionManager(
     }
 
     @SuppressLint("MissingPermission")
-    internal suspend fun performConnectionHandshake(gatt: BluetoothGatt) {
+    internal suspend fun performConnectionHandshake(gatt: BluetoothGatt, password: String? = targetPassword) {
         // 1. Request high MTU (512 bytes)
         _connectionState.value = BleConnectionState.Connected
         val mtuResult = gattQueue.execute<Int>("RequestMtu") {
@@ -316,13 +340,76 @@ class BleConnectionManager(
             writeDescriptorCompat(gatt, cccdDescriptor, GattUuids.CCCD_ENABLE_NOTIFICATION)
         }
 
-        if (cccdResult.isSuccess) {
-            _connectionState.value = BleConnectionState.Ready
-            _reconnectStatus.value = ReconnectStatus.Idle
-        } else {
+        if (cccdResult.isFailure) {
             _connectionState.value = BleConnectionState.Error(
                 "Failed to write CCCD notification descriptor: ${cccdResult.exceptionOrNull()?.message}"
             )
+            return
+        }
+
+        // 6. Adaptive Password Authentication Handshake
+        _connectionState.value = BleConnectionState.Authenticating
+        val authPassword = password ?: DEFAULT_PASSWORD
+        val authFrame = JkCommandBuilder.buildPasswordAuthFrame(authPassword)
+
+        // Transmit Password Authentication Frame (0x05)
+        writeCharacteristicCompat(gatt, characteristic, authFrame)
+
+        // Await acknowledgment, error, or telemetry stream with 3000ms timeout
+        var authSuccess = false
+        var authFailureReason: String? = null
+        var receivedTelemetry = false
+
+        withTimeoutOrNull(HANDSHAKE_TIMEOUT_MS) {
+            incomingDataFlow.firstOrNull { data ->
+                // Check for telemetry stream packet (0x55 0xAA 0xEB 0x90)
+                if (data.size >= 4 &&
+                    data[0] == 0x55.toByte() && data[1] == 0xAA.toByte() &&
+                    data[2] == 0xEB.toByte() && data[3] == 0x90.toByte()
+                ) {
+                    receivedTelemetry = true
+                }
+
+                val result = JkFrameParser.parseAuthResponse(data)
+                when (result) {
+                    is AuthResult.AuthSuccess -> {
+                        authSuccess = true
+                        true
+                    }
+                    is AuthResult.AuthFailed -> {
+                        authFailureReason = result.reason
+                        true
+                    }
+                    AuthResult.InvalidFrame -> {
+                        if (data.size >= JkFrameParser.MIN_FRAME_SIZE) {
+                            receivedTelemetry = true
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                }
+            }
+        }
+
+        // Handle outcomes
+        when {
+            authSuccess -> {
+                _connectionState.value = BleConnectionState.Ready
+                _reconnectStatus.value = ReconnectStatus.Idle
+            }
+            authFailureReason != null -> {
+                _connectionState.value = BleConnectionState.AuthFailed(authFailureReason ?: "Invalid BMS Password")
+            }
+            receivedTelemetry -> {
+                // Open firmware fallback: peripheral streams telemetry directly without 0x05 ack
+                _connectionState.value = BleConnectionState.Ready
+                _reconnectStatus.value = ReconnectStatus.Idle
+            }
+            else -> {
+                // Handshake timeout / silence
+                _connectionState.value = BleConnectionState.Error("Handshake timeout")
+            }
         }
     }
 
@@ -449,6 +536,8 @@ class BleConnectionManager(
     companion object {
         const val REQUESTED_MTU = 512
         const val MAX_RECONNECT_ATTEMPTS = 5
+        const val HANDSHAKE_TIMEOUT_MS = 3000L
+        const val DEFAULT_PASSWORD = "1234"
 
         /**
          * Calculates exponential backoff delay: 1s, 2s, 4s, 8s, 16s.

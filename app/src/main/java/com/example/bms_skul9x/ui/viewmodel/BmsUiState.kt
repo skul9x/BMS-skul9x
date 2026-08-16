@@ -27,7 +27,16 @@ data class BmsUiState(
     val telemetry: JkBmsTelemetry? = null,
     val isPolling: Boolean = true,
     val userMessage: String? = null,
-    val isError: Boolean = false
+    val isError: Boolean = false,
+    val showPasswordDialog: Boolean = false,
+    val pendingAuthDevice: BleDeviceItem? = null,
+    val savedPasswordForPendingDevice: String? = null,
+    val passwordError: String? = null,
+    val showChangePasswordDialog: Boolean = false,
+    val changePasswordType: com.example.bms_skul9x.domain.model.BmsPasswordType = com.example.bms_skul9x.domain.model.BmsPasswordType.CONNECTION,
+    val isChangingPassword: Boolean = false,
+    val changePasswordError: String? = null,
+    val showSecurityDialog: Boolean = false
 ) {
     /**
      * True if the physical link is established or ready.
@@ -42,12 +51,13 @@ data class BmsUiState(
         get() = connectionState is BleConnectionState.Ready
 
     /**
-     * True while establishing initial connection, negotiating MTU, discovering services, or writing CCCD.
+     * True while establishing initial connection, negotiating MTU, discovering services, configuring notifications, or authenticating.
      */
     val isConnecting: Boolean
         get() = connectionState is BleConnectionState.Connecting ||
                 connectionState is BleConnectionState.DiscoveringServices ||
-                connectionState is BleConnectionState.ConfiguringNotifications
+                connectionState is BleConnectionState.ConfiguringNotifications ||
+                connectionState is BleConnectionState.Authenticating
 
     /**
      * Cell delta voltage (V_max - V_min) in millivolts (mV).

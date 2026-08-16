@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bms_skul9x.data.ble.model.BleDeviceItem
+import com.example.bms_skul9x.ui.components.BmsPasswordDialog
 import com.example.bms_skul9x.ui.theme.AmberWarning
 import com.example.bms_skul9x.ui.theme.CardBorder
 import com.example.bms_skul9x.ui.theme.CardSurface
@@ -332,11 +333,24 @@ fun DeviceScanScreen(
                         DeviceCardItem(
                             device = deviceItem,
                             isConnecting = isThisDeviceConnecting,
-                            onConnectClicked = { onIntent(BmsUiIntent.SelectDevice(deviceItem)) }
+                            onConnectClicked = { onIntent(BmsUiIntent.RequestConnect(deviceItem)) }
                         )
                     }
                 }
             }
+        }
+
+        // BMS Password / PIN Input Dialog
+        if (uiState.showPasswordDialog && uiState.pendingAuthDevice != null) {
+            BmsPasswordDialog(
+                device = uiState.pendingAuthDevice,
+                initialPassword = uiState.savedPasswordForPendingDevice ?: "",
+                errorMessage = uiState.passwordError,
+                onDismiss = { onIntent(BmsUiIntent.DismissPasswordDialog) },
+                onConfirm = { password, remember ->
+                    onIntent(BmsUiIntent.SubmitPassword(uiState.pendingAuthDevice, password, remember))
+                }
+            )
         }
     }
 }

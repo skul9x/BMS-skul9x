@@ -63,12 +63,22 @@ interface BmsRepository {
      * @param enableAutoReconnect If true, automatically attempts reconnection on unexpected link drops.
      * @return True if connection was initiated, false if invalid MAC address or Bluetooth disabled.
      */
-    fun connect(macAddress: String, enableAutoReconnect: Boolean = true): Boolean
+    fun connect(macAddress: String, enableAutoReconnect: Boolean = true): Boolean = connect(macAddress, null, enableAutoReconnect)
+
+    /**
+     * Connects to a target BLE peripheral by MAC address with an authentication password.
+     */
+    fun connect(macAddress: String, password: String?, enableAutoReconnect: Boolean = true): Boolean
 
     /**
      * Connects to a target BLE peripheral by [BluetoothDevice] reference.
      */
-    fun connect(device: BluetoothDevice, enableAutoReconnect: Boolean = true)
+    fun connect(device: BluetoothDevice, enableAutoReconnect: Boolean = true) = connect(device, null, enableAutoReconnect)
+
+    /**
+     * Connects to a target BLE peripheral by [BluetoothDevice] reference with an authentication password.
+     */
+    fun connect(device: BluetoothDevice, password: String?, enableAutoReconnect: Boolean = true)
 
     /**
      * Disconnects from the current BLE peripheral and stops auto-reconnect and polling.
@@ -94,6 +104,11 @@ interface BmsRepository {
      * Sends a 0x1F command to enable or disable active cell balancing.
      */
     suspend fun toggleBalance(enable: Boolean): Result<Unit>
+
+    /**
+     * Sends a 0x06 command frame to change password on the BMS hardware.
+     */
+    suspend fun sendChangePasswordCommand(oldPassword: String, newPassword: String): Result<Unit>
 
     /**
      * Sets the periodic query polling interval in milliseconds.

@@ -19,8 +19,14 @@ sealed interface BleConnectionState {
     /** Subscribing to notifications on characteristic 0xFFE1 (writing CCCD 0x2902). */
     data object ConfiguringNotifications : BleConnectionState
 
+    /** Authenticating connection with BMS peripheral password. */
+    data object Authenticating : BleConnectionState
+
     /** GATT connection is fully established and ready for bidirectional communication. */
     data object Ready : BleConnectionState
+
+    /** Authentication failed (e.g. invalid password). */
+    data class AuthFailed(val reason: String) : BleConnectionState
 
     /** An error occurred during connection or communication. */
     data class Error(val message: String, val cause: Throwable? = null) : BleConnectionState

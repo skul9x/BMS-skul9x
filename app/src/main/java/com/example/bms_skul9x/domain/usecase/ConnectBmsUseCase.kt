@@ -20,8 +20,16 @@ class ConnectBmsUseCase(
         return repository.connect(macAddress, enableAutoReconnect)
     }
 
+    fun connect(macAddress: String, password: String?, enableAutoReconnect: Boolean = true): Boolean {
+        return repository.connect(macAddress, password, enableAutoReconnect)
+    }
+
     fun connect(device: BluetoothDevice, enableAutoReconnect: Boolean = true) {
         repository.connect(device, enableAutoReconnect)
+    }
+
+    fun connect(device: BluetoothDevice, password: String?, enableAutoReconnect: Boolean = true) {
+        repository.connect(device, password, enableAutoReconnect)
     }
 
     fun disconnect() {

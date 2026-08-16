@@ -38,17 +38,21 @@ class MainActivity : ComponentActivity() {
                     override fun stopScan() {}
                     override fun clearDiscoveredDevices() {}
                     override fun connect(macAddress: String, enableAutoReconnect: Boolean): Boolean = false
+                    override fun connect(macAddress: String, password: String?, enableAutoReconnect: Boolean): Boolean = false
                     override fun connect(device: android.bluetooth.BluetoothDevice, enableAutoReconnect: Boolean) {}
+                    override fun connect(device: android.bluetooth.BluetoothDevice, password: String?, enableAutoReconnect: Boolean) {}
                     override fun disconnect() {}
                     override suspend fun sendQueryTelemetryCommand(): Result<Unit> = Result.success(Unit)
                     override suspend fun toggleChargeMos(enable: Boolean): Result<Unit> = Result.success(Unit)
                     override suspend fun toggleDischargeMos(enable: Boolean): Result<Unit> = Result.success(Unit)
                     override suspend fun toggleBalance(enable: Boolean): Result<Unit> = Result.success(Unit)
+                    override suspend fun sendChangePasswordCommand(oldPassword: String, newPassword: String): Result<Unit> = Result.success(Unit)
                     override fun setPollingInterval(intervalMs: Long) {}
                     override fun startPolling(intervalMs: Long) {}
                     override fun stopPolling() {}
                 }
-                return BmsViewModel(repo) as T
+                val passwordRepo = app?.passwordRepository
+                return BmsViewModel(repo, passwordRepo) as T
             }
         }
     }

@@ -15,7 +15,9 @@ class BleConnectionStateTest {
         val connected: BleConnectionState = BleConnectionState.Connected
         val discovering: BleConnectionState = BleConnectionState.DiscoveringServices
         val configuring: BleConnectionState = BleConnectionState.ConfiguringNotifications
+        val authenticating: BleConnectionState = BleConnectionState.Authenticating
         val ready: BleConnectionState = BleConnectionState.Ready
+        val authFailed = BleConnectionState.AuthFailed("Invalid Password")
         val error = BleConnectionState.Error("GATT Error 133")
 
         assertThat(disconnected).isEqualTo(BleConnectionState.Disconnected)
@@ -23,7 +25,9 @@ class BleConnectionStateTest {
         assertThat(connected).isEqualTo(BleConnectionState.Connected)
         assertThat(discovering).isEqualTo(BleConnectionState.DiscoveringServices)
         assertThat(configuring).isEqualTo(BleConnectionState.ConfiguringNotifications)
+        assertThat(authenticating).isEqualTo(BleConnectionState.Authenticating)
         assertThat(ready).isEqualTo(BleConnectionState.Ready)
+        assertThat(authFailed.reason).isEqualTo("Invalid Password")
         assertThat(error.message).isEqualTo("GATT Error 133")
     }
 

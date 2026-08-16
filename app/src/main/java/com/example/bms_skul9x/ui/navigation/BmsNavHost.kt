@@ -33,9 +33,9 @@ fun BmsNavHost(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Automatically navigate to Dashboard once BLE handshake is Ready or Connected
-    LaunchedEffect(uiState.isConnected) {
-        if (uiState.isConnected) {
+    // Automatically navigate to Dashboard only when BLE handshake is Ready
+    LaunchedEffect(uiState.isReady) {
+        if (uiState.isReady) {
             val currentRoute = navController.currentBackStackEntry?.destination?.route
             if (currentRoute != BmsScreen.Dashboard.route) {
                 navController.navigate(BmsScreen.Dashboard.route) {

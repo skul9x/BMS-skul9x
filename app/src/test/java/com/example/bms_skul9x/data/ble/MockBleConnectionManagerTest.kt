@@ -112,9 +112,15 @@ class MockBleConnectionManagerTest {
         @Suppress("DEPRECATION")
         every { descriptor.value } returns GattUuids.CCCD_ENABLE_NOTIFICATION
         connectionManager.gattCallback.onDescriptorWrite(gatt, descriptor, BluetoothGatt.GATT_SUCCESS)
+        testScheduler.advanceTimeBy(50)
+        assertThat(connectionManager.connectionState.value).isEqualTo(BleConnectionState.Authenticating)
+
+        // 5. Auth Success Ack from device
+        val authAck = byteArrayOf(0x55.toByte(), 0xAA.toByte(), 0xEB.toByte(), 0x90.toByte(), 0x05, 0x00)
+        connectionManager.gattCallback.onCharacteristicChanged(gatt, characteristic, authAck)
         testScheduler.advanceUntilIdle()
 
-        // 5. Final state must be Ready
+        // 6. Final state must be Ready
         assertThat(connectionManager.connectionState.value).isEqualTo(BleConnectionState.Ready)
         assertThat(connectionManager.reconnectStatus.value).isEqualTo(ReconnectStatus.Idle)
     }

@@ -1,5 +1,6 @@
 package com.example.bms_skul9x.data.protocol
 
+import com.example.bms_skul9x.data.protocol.model.AuthResult
 import com.example.bms_skul9x.data.protocol.model.BmsAlarms
 import com.example.bms_skul9x.data.protocol.model.BmsSwitchState
 import com.example.bms_skul9x.data.protocol.model.CellVoltage
@@ -248,5 +249,69 @@ object JkFrameParser {
 
     private fun getUint32LE(data: ByteArray, index: Int): Long {
         return getInt32LE(data, index).toLong() and 0xFFFFFFFFL
+    }
+
+    /**
+     * Parses an incoming BLE response frame to determine the result of an authentication
+     * or handshake attempt.
+     *
+     * @param bytes Raw byte array received from characteristic.
+     * @return [AuthResult.AuthSuccess], [AuthResult.AuthFailed], or [AuthResult.InvalidFrame].
+     */
+    fun parseAuthResponse(bytes: ByteArray): AuthResult {
+        if (bytes.size < 4) {
+            return AuthResult.InvalidFrame
+        }
+
+        // 1. Full telemetry frame indicates device is streaming telemetry data (open firmware fallback)
+        if (bytes.size >= MIN_FRAME_SIZE &&
+            bytes[0] == PREAMBLE[0] && bytes[1] == PREAMBLE[1] &&
+            bytes[2] == PREAMBLE[2] && bytes[3] == PREAMBLE[3]
+        ) {
+            return AuthResult.AuthSuccess
+        }
+
+        // 2. Validate header: RX preamble (0x55 0xAA 0xEB 0x90) or TX preamble (0xAA 0x55 0x90 0xEB)
+        val isRxPreamble = bytes[0] == PREAMBLE[0] && bytes[1] == PREAMBLE[1] &&
+                bytes[2] == PREAMBLE[2] && bytes[3] == PREAMBLE[3]
+        val isTxPreamble = bytes[0] == 0xAA.toByte() && bytes[1] == 0x55.toByte() &&
+                bytes[2] == 0x90.toByte() && bytes[3] == 0xEB.toByte()
+
+        if (!isRxPreamble && !isTxPreamble) {
+            return AuthResult.InvalidFrame
+        }
+
+        // 3. Inspect command code at byte 4
+        if (bytes.size >= 5) {
+            val command = bytes[4]
+            if (command == JkCommandBuilder.COMMAND_AUTH_PASSWORD ||
+                command == JkCommandBuilder.COMMAND_MODIFY_PASSWORD
+            ) {
+                // If frame has status code
+                if (bytes.size >= 7) {
+                    val statusCode = bytes[6].toInt() and 0xFF
+                    return if (statusCode == 0 || statusCode == 1) {
+                        AuthResult.AuthSuccess
+                    } else {
+                        AuthResult.AuthFailed(code = statusCode, reason = "Invalid BMS Password")
+                    }
+                }
+                if (bytes.size >= 6) {
+                    val statusCode = bytes[5].toInt() and 0xFF
+                    return if (statusCode == 0 || statusCode == 1 || statusCode == 4) {
+                        AuthResult.AuthSuccess
+                    } else if (statusCode == 2 || statusCode == 0xFF) {
+                        AuthResult.AuthFailed(code = statusCode, reason = "Invalid BMS Password")
+                    } else {
+                        AuthResult.AuthSuccess
+                    }
+                }
+                return AuthResult.AuthSuccess
+            } else if (command == 0x01.toByte() || command == 0x02.toByte() || command == 0x03.toByte()) {
+                return AuthResult.AuthSuccess
+            }
+        }
+
+        return AuthResult.AuthSuccess
     }
 }

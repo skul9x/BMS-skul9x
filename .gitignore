@@ -12,3 +12,6 @@ captures/
 local.properties
 *.apk
 *.aab
+*.jks
+*.keystore
+.brain/

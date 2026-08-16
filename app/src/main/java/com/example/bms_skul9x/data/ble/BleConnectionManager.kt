@@ -264,6 +264,14 @@ class BleConnectionManager(
 
     internal fun handleConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
         if (status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED) {
+            // FIX #2: Guard against duplicate connected events (Android BLE stack sometimes fires
+            // onClientConnectionState(connected=true) twice in rapid succession for the same GATT
+            // instance. Without this guard, setupJob gets cancelled and re-launched while the
+            // GattQueue is mid-operation, causing a race condition and lost callbacks.)
+            if (setupJob?.isActive == true && currentGatt === gatt) {
+                return
+            }
+
             currentGatt = gatt
             _connectionState.value = BleConnectionState.Connected
             _reconnectStatus.value = ReconnectStatus.Success
@@ -288,13 +296,20 @@ class BleConnectionManager(
 
     @SuppressLint("MissingPermission")
     internal suspend fun performConnectionHandshake(gatt: BluetoothGatt, password: String? = targetPassword) {
-        // 1. Request high MTU (512 bytes)
+        // 1. Request high MTU (512 bytes) — with a short fallback timeout.
+        // FIX #1: JK-BMS hardware modules (especially older firmware) do NOT always respond to
+        // MTU negotiation. The old code used GattQueue's default 10s timeout, causing a 10s
+        // deadlock before discoverServices() could run. BMS device supervision timeout is ~5-7s,
+        // so it disconnects (status=8) before any useful GATT operation happens.
+        // Solution: cap MTU wait at MTU_NEGOTIATE_TIMEOUT_MS (2s). If no callback arrives,
+        // we simply proceed — Android L2CAP already negotiated a usable MTU at link layer.
         _connectionState.value = BleConnectionState.Connected
-        val mtuResult = gattQueue.execute<Int>("RequestMtu") {
-            gatt.requestMtu(REQUESTED_MTU)
+        withTimeoutOrNull(MTU_NEGOTIATE_TIMEOUT_MS) {
+            gattQueue.execute<Int>("RequestMtu") {
+                gatt.requestMtu(REQUESTED_MTU)
+            }
         }
-        // Note: Android 14+ stacks might auto-complete or ignore subsequent MTU requests.
-        // We proceed to service discovery even if MTU request is skipped or fails.
+        // Always proceed regardless of MTU negotiation outcome.
 
         // 2. Discover Services
         _connectionState.value = BleConnectionState.DiscoveringServices
@@ -352,8 +367,13 @@ class BleConnectionManager(
         val authPassword = password ?: DEFAULT_PASSWORD
         val authFrame = JkCommandBuilder.buildPasswordAuthFrame(authPassword)
 
-        // Transmit Password Authentication Frame (0x05)
-        writeCharacteristicCompat(gatt, characteristic, authFrame)
+        // FIX #3: Transmit Password Authentication Frame (0x05) through GattQueue to ensure
+        // proper serialization after CCCD write completes. Previously this was called directly
+        // (outside the queue), risking the Android BLE stack dropping it silently if the prior
+        // CCCD descriptor write hadn't fully settled.
+        gattQueue.execute<ByteArray>("WriteAuthPassword") {
+            writeCharacteristicCompat(gatt, characteristic, authFrame)
+        }
 
         // Await acknowledgment, error, or telemetry stream with 3000ms timeout
         var authSuccess = false
@@ -538,6 +558,13 @@ class BleConnectionManager(
         const val MAX_RECONNECT_ATTEMPTS = 5
         const val HANDSHAKE_TIMEOUT_MS = 3000L
         const val DEFAULT_PASSWORD = "1234"
+
+        /**
+         * Maximum time to wait for MTU negotiation callback before proceeding.
+         * JK-BMS hardware may not respond to MTU requests at all; we must not block
+         * the rest of the handshake waiting for a callback that will never arrive.
+         */
+        const val MTU_NEGOTIATE_TIMEOUT_MS = 2000L
 
         /**
          * Calculates exponential backoff delay: 1s, 2s, 4s, 8s, 16s.

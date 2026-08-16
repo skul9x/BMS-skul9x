@@ -91,7 +91,7 @@ fun BmsPasswordDialog(
     var rememberPassword by remember { mutableStateOf(true) }
     val focusRequester = remember { FocusRequester() }
 
-    val isValidPin = (password.length == 4 || password.length == 6) && password.all { it.isDigit() }
+    val isValidPin = password.isNotEmpty() && password.length <= 12
 
     LaunchedEffect(Unit) {
         try {
@@ -184,15 +184,14 @@ fun BmsPasswordDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { input ->
-                        val filtered = input.filter { it.isDigit() }.take(6)
-                        password = filtered
+                        password = input.take(12)
                     },
                     label = { Text("PIN / Password") },
-                    placeholder = { Text("1234 or 123456") },
+                    placeholder = { Text("Enter BMS password (default: 1234)") },
                     singleLine = true,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.NumberPassword,
+                        keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
@@ -222,19 +221,11 @@ fun BmsPasswordDialog(
                     },
                     isError = password.isNotEmpty() && !isValidPin,
                     supportingText = {
-                        if (password.isNotEmpty() && !isValidPin) {
-                            Text(
-                                text = "PIN must be 4 or 6 digits",
-                                color = AmberWarning,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        } else {
-                            Text(
-                                text = "JK-BMS default: 1234 or 123456",
-                                color = TextTertiary,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+                        Text(
+                            text = "JK-BMS default: 1234 or 123456",
+                            color = TextTertiary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = CyanAccent,

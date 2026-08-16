@@ -102,8 +102,8 @@ fun ChangePasswordDialog(
         BmsPasswordType.ADMIN -> 6
     }
 
-    val isOldValid = (oldPassword.length == 4 || oldPassword.length == 6) && oldPassword.all { it.isDigit() }
-    val isNewLengthValid = (newPassword.length == requiredLength) && newPassword.all { it.isDigit() }
+    val isOldValid = oldPassword.isNotBlank()
+    val isNewLengthValid = newPassword.length == requiredLength
     val isConfirmValid = confirmPassword == newPassword
     val isDifferentFromOld = newPassword != oldPassword && newPassword.isNotEmpty()
 
@@ -218,7 +218,7 @@ fun ChangePasswordDialog(
                         },
                         label = {
                             Text(
-                                text = "Connection (4 Digits)",
+                                text = "Connection (4 Chars)",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 11.sp,
@@ -253,7 +253,7 @@ fun ChangePasswordDialog(
                         },
                         label = {
                             Text(
-                                text = "Admin (6 Digits)",
+                                text = "Admin (6 Chars)",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 11.sp,
@@ -284,14 +284,14 @@ fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = oldPassword,
                     onValueChange = { input ->
-                        oldPassword = input.filter { it.isDigit() }.take(6)
+                        oldPassword = input.take(12)
                     },
                     label = { Text("Current Password") },
-                    placeholder = { Text("Enter current PIN") },
+                    placeholder = { Text("Enter current password") },
                     singleLine = true,
                     visualTransformation = if (oldPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.NumberPassword,
+                        keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Next
                     ),
                     leadingIcon = {
@@ -323,14 +323,14 @@ fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = newPassword,
                     onValueChange = { input ->
-                        newPassword = input.filter { it.isDigit() }.take(requiredLength)
+                        newPassword = input.take(requiredLength)
                     },
-                    label = { Text("New $requiredLength-Digit PIN") },
-                    placeholder = { Text("Enter new PIN") },
+                    label = { Text("New $requiredLength-Character Password") },
+                    placeholder = { Text("Enter new password") },
                     singleLine = true,
                     visualTransformation = if (newPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.NumberPassword,
+                        keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Next
                     ),
                     leadingIcon = {
@@ -351,13 +351,13 @@ fun ChangePasswordDialog(
                     supportingText = {
                         when {
                             newPassword.isNotEmpty() && newPassword == oldPassword -> {
-                                Text("New PIN cannot be identical to current PIN", color = AmberWarning)
+                                Text("New password cannot be identical to current password", color = AmberWarning)
                             }
                             newPassword.isNotEmpty() && !isNewLengthValid -> {
-                                Text("PIN must be exactly $requiredLength digits", color = AmberWarning)
+                                Text("Password must be exactly $requiredLength characters", color = AmberWarning)
                             }
                             else -> {
-                                Text("Requires exactly $requiredLength numeric digits", color = TextTertiary)
+                                Text("Requires exactly $requiredLength characters", color = TextTertiary)
                             }
                         }
                     },
@@ -380,14 +380,14 @@ fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = confirmPassword,
                     onValueChange = { input ->
-                        confirmPassword = input.filter { it.isDigit() }.take(requiredLength)
+                        confirmPassword = input.take(requiredLength)
                     },
-                    label = { Text("Confirm New PIN") },
-                    placeholder = { Text("Re-enter new PIN") },
+                    label = { Text("Confirm New Password") },
+                    placeholder = { Text("Re-enter new password") },
                     singleLine = true,
                     visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.NumberPassword,
+                        keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(

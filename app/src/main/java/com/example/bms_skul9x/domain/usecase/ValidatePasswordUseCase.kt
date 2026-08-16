@@ -12,6 +12,13 @@ class ValidatePasswordUseCase {
         password: String,
         type: BmsPasswordType = BmsPasswordType.CONNECTION
     ): PasswordValidationResult {
+        if (password.isBlank()) {
+            return PasswordValidationResult(
+                isValid = false,
+                errorMessage = "Password cannot be empty"
+            )
+        }
+
         val requiredLength = when (type) {
             BmsPasswordType.CONNECTION -> 4
             BmsPasswordType.ADMIN -> 6
@@ -20,14 +27,7 @@ class ValidatePasswordUseCase {
         if (password.length != requiredLength) {
             return PasswordValidationResult(
                 isValid = false,
-                errorMessage = "Password must be $requiredLength digits"
-            )
-        }
-
-        if (!password.all { it.isDigit() }) {
-            return PasswordValidationResult(
-                isValid = false,
-                errorMessage = "Password must contain digits only"
+                errorMessage = "Password must be $requiredLength characters"
             )
         }
 

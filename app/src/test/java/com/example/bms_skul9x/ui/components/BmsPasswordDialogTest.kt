@@ -16,29 +16,28 @@ class BmsPasswordDialogTest {
     }
 
     @Test
-    fun pinValidation_requires_4_or_6_digits() {
-        fun isValidPin(pin: String) = (pin.length == 4 || pin.length == 6) && pin.all { it.isDigit() }
+    fun passwordValidation_accepts_any_characters() {
+        fun isValidPin(pin: String) = pin.isNotEmpty() && pin.length <= 12
 
         assertTrue(isValidPin("1234"))
         assertTrue(isValidPin("123456"))
-        assertFalse(isValidPin("123"))
-        assertFalse(isValidPin("12345"))
-        assertFalse(isValidPin("1234567"))
-        assertFalse(isValidPin("abcd"))
+        assertTrue(isValidPin("abcd"))
+        assertTrue(isValidPin("Abc@123"))
+        assertTrue(isValidPin("12-34!a"))
         assertFalse(isValidPin(""))
-        assertFalse(isValidPin("12a4"))
+        assertFalse(isValidPin("1234567890123")) // > 12 chars
     }
 
     @Test
-    fun pinDigitFiltering_removes_non_digits_and_limits_length() {
-        fun filterPinInput(input: String, maxLength: Int = 6): String {
-            return input.filter { it.isDigit() }.take(maxLength)
+    fun passwordInput_limits_length() {
+        fun filterPinInput(input: String, maxLength: Int = 12): String {
+            return input.take(maxLength)
         }
 
         assertEquals("1234", filterPinInput("1234"))
-        assertEquals("123456", filterPinInput("123456789"))
-        assertEquals("1234", filterPinInput("12-34!a"))
-        assertEquals("", filterPinInput("abcdef"))
+        assertEquals("123456789012", filterPinInput("123456789012345"))
+        assertEquals("12-34!a", filterPinInput("12-34!a"))
+        assertEquals("abcdef", filterPinInput("abcdef"))
     }
 
     @Test

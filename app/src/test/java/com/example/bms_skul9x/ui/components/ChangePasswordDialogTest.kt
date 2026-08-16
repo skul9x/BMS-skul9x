@@ -7,7 +7,7 @@ import org.junit.Test
 class ChangePasswordDialogTest {
 
     @Test
-    fun connection_pin_validation_requires_4_digits() {
+    fun connection_pin_validation_requires_4_chars() {
         val type = BmsPasswordType.CONNECTION
         val requiredLength = when (type) {
             BmsPasswordType.CONNECTION -> 4
@@ -16,18 +16,19 @@ class ChangePasswordDialogTest {
 
         assertEquals(4, requiredLength)
 
-        fun isValidPin(pin: String) = pin.length == requiredLength && pin.all { it.isDigit() }
+        fun isValidPin(pin: String) = pin.length == requiredLength
 
         assertTrue(isValidPin("1234"))
         assertTrue(isValidPin("0000"))
+        assertTrue(isValidPin("123a"))
+        assertTrue(isValidPin("Ab#1"))
         assertFalse(isValidPin("123"))
         assertFalse(isValidPin("12345"))
         assertFalse(isValidPin("123456"))
-        assertFalse(isValidPin("123a"))
     }
 
     @Test
-    fun admin_pin_validation_requires_6_digits() {
+    fun admin_pin_validation_requires_6_chars() {
         val type = BmsPasswordType.ADMIN
         val requiredLength = when (type) {
             BmsPasswordType.CONNECTION -> 4
@@ -36,14 +37,15 @@ class ChangePasswordDialogTest {
 
         assertEquals(6, requiredLength)
 
-        fun isValidPin(pin: String) = pin.length == requiredLength && pin.all { it.isDigit() }
+        fun isValidPin(pin: String) = pin.length == requiredLength
 
         assertTrue(isValidPin("123456"))
         assertTrue(isValidPin("000000"))
+        assertTrue(isValidPin("12345a"))
+        assertTrue(isValidPin("Admin!"))
         assertFalse(isValidPin("1234"))
         assertFalse(isValidPin("12345"))
         assertFalse(isValidPin("1234567"))
-        assertFalse(isValidPin("12345a"))
     }
 
     @Test

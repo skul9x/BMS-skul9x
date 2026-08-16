@@ -13,17 +13,21 @@ class PasswordUseCasesTest {
     @Test
     fun validatePassword_checks_length_based_on_type() {
         val validator = ValidatePasswordUseCase()
-        // Connection PIN: 4 digits
+        // Connection PIN: 4 characters (digits, letters, symbols)
         assertTrue(validator("1234", BmsPasswordType.CONNECTION).isValid)
+        assertTrue(validator("12ab", BmsPasswordType.CONNECTION).isValid)
+        assertTrue(validator("a!#$", BmsPasswordType.CONNECTION).isValid)
         assertFalse(validator("123456", BmsPasswordType.CONNECTION).isValid)
         assertFalse(validator("12", BmsPasswordType.CONNECTION).isValid)
-        assertFalse(validator("12ab", BmsPasswordType.CONNECTION).isValid)
+        assertFalse(validator("", BmsPasswordType.CONNECTION).isValid)
 
-        // Admin PIN: 6 digits
+        // Admin PIN: 6 characters (digits, letters, symbols)
         assertTrue(validator("123456", BmsPasswordType.ADMIN).isValid)
+        assertTrue(validator("12345a", BmsPasswordType.ADMIN).isValid)
+        assertTrue(validator("Admin!", BmsPasswordType.ADMIN).isValid)
         assertFalse(validator("1234", BmsPasswordType.ADMIN).isValid)
         assertFalse(validator("1234567", BmsPasswordType.ADMIN).isValid)
-        assertFalse(validator("12345a", BmsPasswordType.ADMIN).isValid)
+        assertFalse(validator("", BmsPasswordType.ADMIN).isValid)
     }
 
     @Test

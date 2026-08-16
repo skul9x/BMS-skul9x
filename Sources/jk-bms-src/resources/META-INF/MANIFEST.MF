@@ -1,0 +1,643 @@
+Manifest-Version: 1.0
+
+Name: AndroidManifest.xml
+SHA-256-Digest: Eupsu8/1cbN6YsPEVHXl6jKwfG0S1a+6kVcIpYSQ7AQ=
+
+Name: DebugProbesKt.bin
+SHA-256-Digest: FYoZ65SqLz4vRZ22nuECdsc7lF3Wxfj8Ijzy2F4rXjM=
+
+Name: META-INF/androidx.annotation_annotation-experimental.version
+SHA-256-Digest: eLWRQAxWt7Z7jLOyuKjmXpCTiX8Czgh45rVAXGhiD6c=
+
+Name: META-INF/androidx.arch.core_core-runtime.version
+SHA-256-Digest: G3xgY3AYhTTaxVYfuispiAk4KWl/zp5uiDLpKR0k7QA=
+
+Name: META-INF/androidx.asynclayoutinflater_asynclayoutinflater.versio
+ n
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.coordinatorlayout_coordinatorlayout.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.core_core.version
+SHA-256-Digest: ygvHnEzeCtZOHsnfKIJCUZe1uoVwSkrGvWf4+Zk26yU=
+
+Name: META-INF/androidx.cursoradapter_cursoradapter.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.customview_customview.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.documentfile_documentfile.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.drawerlayout_drawerlayout.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.fragment_fragment.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.interpolator_interpolator.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.legacy_legacy-support-core-ui.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.legacy_legacy-support-core-utils.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.lifecycle_lifecycle-livedata-core.version
+SHA-256-Digest: R0AG0MyBAPjfxo2SafIzo0fCnrSjbYWcIKSVOqQdTfw=
+
+Name: META-INF/androidx.lifecycle_lifecycle-livedata.version
+SHA-256-Digest: j7FsJMmJArqZkXWI2/0DjfDZv4aTySVuK6mVLHi0SzM=
+
+Name: META-INF/androidx.lifecycle_lifecycle-runtime.version
+SHA-256-Digest: QlfMy7o/eupSGkCTfRv91ZSfXz4e1onEAqTyl3EJAws=
+
+Name: META-INF/androidx.lifecycle_lifecycle-viewmodel.version
+SHA-256-Digest: QF6fD4NlHKCX2slrU6nRSam28ciQ0jLh8+hrwD/MYrE=
+
+Name: META-INF/androidx.loader_loader.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.localbroadcastmanager_localbroadcastmanager.ve
+ rsion
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.print_print.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.profileinstaller_profileinstaller.version
+SHA-256-Digest: ZNI/hY71Gw+Zbklm1OJ8A3G0N+LSeHiQsfetItTsVmM=
+
+Name: META-INF/androidx.slidingpanelayout_slidingpanelayout.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.startup_startup-runtime.version
+SHA-256-Digest: zFL2eISLgUNzdXtGA4O/YZYOSUPCA3Na3eCjULPlCYk=
+
+Name: META-INF/androidx.swiperefreshlayout_swiperefreshlayout.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.tracing_tracing.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/androidx.versionedparcelable_versionedparcelable.versio
+ n
+SHA-256-Digest: zFL2eISLgUNzdXtGA4O/YZYOSUPCA3Na3eCjULPlCYk=
+
+Name: META-INF/androidx.viewpager_viewpager.version
+SHA-256-Digest: WYVJhIUxBN9cNT4vaBoV/HkkdC+aLkaMKa8kjc5FzgM=
+
+Name: META-INF/com/android/build/gradle/app-metadata.properties
+SHA-256-Digest: bDIEJSKhVBvH76nSwqaz2Jy0FZGUW4QlM3rXS3xi1Ok=
+
+Name: META-INF/kotlinx_coroutines_android.version
+SHA-256-Digest: TyMv+k8z1iJ7b0kqeFej+z6o6g+Ksdif5mchEyYmKko=
+
+Name: META-INF/kotlinx_coroutines_core.version
+SHA-256-Digest: TyMv+k8z1iJ7b0kqeFej+z6o6g+Ksdif5mchEyYmKko=
+
+Name: META-INF/version-control-info.textproto
+SHA-256-Digest: ONN3r6drY2Tlv1Uc9P/sGogaRhAqAEf1I/vxSODfaSg=
+
+Name: assets/android_rcc_bundle.rcc
+SHA-256-Digest: 5zJdLtLuaV85XS5K0+3SD0QROpE86ynCIRhsb8WS+oE=
+
+Name: assets/dexopt/baseline.prof
+SHA-256-Digest: /yp22bloM/Sm4sxugMFwQpJGMSSSXOREC3Ym4s7f3Ok=
+
+Name: assets/dexopt/baseline.profm
+SHA-256-Digest: f4wCwVOeVaYpPz0XrF4izHZMygyEhE1y8Dv0P5q7hGU=
+
+Name: classes.dex
+SHA-256-Digest: JxlMkwxNOF7NGHhqVP24R+S9vAKNdQsu5zWLL/dJwjQ=
+
+Name: kotlin/annotation/annotation.kotlin_builtins
+SHA-256-Digest: 98k+cGfKErqbPZTG5UDkwjy2/djJr/cEtVPKumUPw1c=
+
+Name: kotlin/collections/collections.kotlin_builtins
+SHA-256-Digest: U5uFwkA/bvBjgWGtmd97ESVkEulBEzXtLqOTGj79fHY=
+
+Name: kotlin/coroutines/coroutines.kotlin_builtins
+SHA-256-Digest: WabWMrip9duibyponDhl4ZU1HffDwIqhZp/g35+euIM=
+
+Name: kotlin/internal/internal.kotlin_builtins
+SHA-256-Digest: x2two9sezL5C6pGlNmfXZh7fxhVAnT1uV0tYQ7HioF4=
+
+Name: kotlin/kotlin.kotlin_builtins
+SHA-256-Digest: BjOsnDfpZVaSe9ciSl0xwJjhOxQW5IKQ1QvVAq7WLTs=
+
+Name: kotlin/ranges/ranges.kotlin_builtins
+SHA-256-Digest: tZwbWppJHfeZ7uICrZGTdgCb1Pgi1+n895wgs1BQOFI=
+
+Name: kotlin/reflect/reflect.kotlin_builtins
+SHA-256-Digest: 8AIcphQmJQ1rF+dt1fcyxZCM9n3K8zsEKaPq17GJQ4Y=
+
+Name: lib/armeabi-v7a/libQt6Concurrent_armeabi-v7a.so
+SHA-256-Digest: Xa7vUzBaMiVOqZkX12efS9jDhMEW/UGYHUUYrilvb70=
+
+Name: lib/armeabi-v7a/libQt6Core_armeabi-v7a.so
+SHA-256-Digest: PQRjEZpJj60IDtsuTPWCcxScjtm4v3i4ouxLkTaTDVQ=
+
+Name: lib/armeabi-v7a/libQt6Gui_armeabi-v7a.so
+SHA-256-Digest: /hUd+yvRRm8ZDxM0dPxQfij2PzigmdMnWn3QcXoIu9s=
+
+Name: lib/armeabi-v7a/libQt6LabsFolderListModel_armeabi-v7a.so
+SHA-256-Digest: QHwn0rYJRaPnLOr3zeEQiGJ9iMJbhDhJb3OW9Qd5sF0=
+
+Name: lib/armeabi-v7a/libQt6LabsQmlModels_armeabi-v7a.so
+SHA-256-Digest: lnwBGoAyRfmNIm23G6SlzHCO4RezUVfwA0lEbfLSj2w=
+
+Name: lib/armeabi-v7a/libQt6LottieVectorImageGenerator_armeabi-v7a.so
+SHA-256-Digest: XdSxO3Z9jEvCPnVPVtwZUTaBiLS3qSTPYYlWkTtOoXw=
+
+Name: lib/armeabi-v7a/libQt6LottieVectorImageHelpers_armeabi-v7a.so
+SHA-256-Digest: YcaTk1dvK77yrYWUN6Kq17JPt/caowMpOYTcGxxXGT8=
+
+Name: lib/armeabi-v7a/libQt6Lottie_armeabi-v7a.so
+SHA-256-Digest: yfkmL2BBvdtSvEdAF8sG7gAXwANPTtsTg/jVvkX7C4M=
+
+Name: lib/armeabi-v7a/libQt6Network_armeabi-v7a.so
+SHA-256-Digest: cn4FGAm0M8wi3dLRL/8DR7u6yFwR+rHVKk8q9Ie1oto=
+
+Name: lib/armeabi-v7a/libQt6OpenGL_armeabi-v7a.so
+SHA-256-Digest: QMH7UA2TmnG/HpqkrTVJghq5qBqiI54S270MXWbygrg=
+
+Name: lib/armeabi-v7a/libQt6QmlMeta_armeabi-v7a.so
+SHA-256-Digest: RWphztvK1+s7Pb6k0HLZILfzT6Rya5TbnDIl7OCP2fc=
+
+Name: lib/armeabi-v7a/libQt6QmlModels_armeabi-v7a.so
+SHA-256-Digest: DbD7z3doCiSEfGxqRuPPbKtSVzyyzRz1Tj+AusbAszo=
+
+Name: lib/armeabi-v7a/libQt6QmlWorkerScript_armeabi-v7a.so
+SHA-256-Digest: d6I3pBKc/DhTDLaJ2JUTVoSJpE9usFG6O9+9ESkqkfc=
+
+Name: lib/armeabi-v7a/libQt6Qml_armeabi-v7a.so
+SHA-256-Digest: RYZiWYCRIVVKGgmqUsQ1BFgGHPRo9q4RJaHCiMn8Abc=
+
+Name: lib/armeabi-v7a/libQt6Quick3DUtils_armeabi-v7a.so
+SHA-256-Digest: KcB4TGRkSPigkipgUsDVV3TE3WrFkZNTJvvbNPDNGvE=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2BasicStyleImpl_armeabi-v7a.s
+ o
+SHA-256-Digest: YyKXooN+TCS4zq0uWyyPZK9zz/5VmlvRH/MfmkU5E1Q=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2Basic_armeabi-v7a.so
+SHA-256-Digest: JJki5BJVgIJYFgpIPd3cVwmUwvUyVC2At+OKaZYpLWo=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2FluentWinUI3StyleImpl_armeab
+ i-v7a.so
+SHA-256-Digest: HEht+VlPomQw+tb1b3unk48l//wWsvmuDJMuYIhC5HI=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2FusionStyleImpl_armeabi-v7a.
+ so
+SHA-256-Digest: 3nt948yREEWXtATjBmxPvDdxvpBjTfD+bJbQMf7hEAI=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2Fusion_armeabi-v7a.so
+SHA-256-Digest: jPaOhpJI5Upq0pbRvjAqwOA2MW4I9gUm+MgRitP7mnY=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2ImagineStyleImpl_armeabi-v7a
+ .so
+SHA-256-Digest: o/8MNj3C8vTT3UHpvPrpBPT35uUhDkWxr5outXS3T/0=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2Imagine_armeabi-v7a.so
+SHA-256-Digest: 6SV0uGbeE91uza/AvZ9tVymA6eOidbdpn7Igmad/OO8=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2Impl_armeabi-v7a.so
+SHA-256-Digest: ELntGMpSXxsWtqlXgYVLcNiru/29K6Hc3LXeyTKh/Zk=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2MaterialStyleImpl_armeabi-v7
+ a.so
+SHA-256-Digest: TsgGiAWn3zTOSTOLrKXEmtXQIadRYNmlhCeeysPc5sY=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2Material_armeabi-v7a.so
+SHA-256-Digest: P2KhnVe9mOUZhpivC+dV4awNf5dBYFaKVcNUASGcyhc=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2UniversalStyleImpl_armeabi-v
+ 7a.so
+SHA-256-Digest: VYdn+POGFIYcPkqnDtA1R0nHwcVqWEwTFrmeyP95xew=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2Universal_armeabi-v7a.so
+SHA-256-Digest: iiFP724SitoMmMA8bzNlOJMGTs65hOunCp9FWJiqaG8=
+
+Name: lib/armeabi-v7a/libQt6QuickControls2_armeabi-v7a.so
+SHA-256-Digest: K63bP++/QykQzhOXnCH+0EHHJkmqbMXvkagy9QqpdDA=
+
+Name: lib/armeabi-v7a/libQt6QuickDialogs2QuickImpl_armeabi-v7a.so
+SHA-256-Digest: a8rGPmzrF9Sb24SBAB/3oGLBhAbbq0vSerqeJw5Ev70=
+
+Name: lib/armeabi-v7a/libQt6QuickDialogs2Utils_armeabi-v7a.so
+SHA-256-Digest: 9XIWtTMGSEhnca6tAevnURa59iDeB901bTiZg2VHuVM=
+
+Name: lib/armeabi-v7a/libQt6QuickDialogs2_armeabi-v7a.so
+SHA-256-Digest: rXRpsKu0EQ36K/JA2xX+/24joWhkDv4Gm3Ixgxq0jQI=
+
+Name: lib/armeabi-v7a/libQt6QuickEffects_armeabi-v7a.so
+SHA-256-Digest: 3yYPQSEiB9+/4MM5CgYLqQicY9jRLw6PjRfmmh5cSkw=
+
+Name: lib/armeabi-v7a/libQt6QuickLayouts_armeabi-v7a.so
+SHA-256-Digest: HZOo65OkQle1+cEaDV+JQZ7frmJC9INnq0mI7g/OgCs=
+
+Name: lib/armeabi-v7a/libQt6QuickShapes_armeabi-v7a.so
+SHA-256-Digest: 6ryE5q4Y83Lhecn1aItkiGlJT/oFlfwbqx70BOFOHvs=
+
+Name: lib/armeabi-v7a/libQt6QuickTemplates2_armeabi-v7a.so
+SHA-256-Digest: 9oKwimk6XRCZ+CWL7gfwwuOV+dRPlDABOLqrVr/LhwE=
+
+Name: lib/armeabi-v7a/libQt6QuickVectorImageGenerator_armeabi-v7a.so
+SHA-256-Digest: yH5vm4l/w25jjfXteMx2I1cq58Nrk83TOda6II8xUTs=
+
+Name: lib/armeabi-v7a/libQt6Quick_armeabi-v7a.so
+SHA-256-Digest: 4ro6WUJjn1nBs51OJXyKbPxdLj1tEdu9F9nhkO5e7G8=
+
+Name: lib/armeabi-v7a/libQt6Svg_armeabi-v7a.so
+SHA-256-Digest: AI9pQxQpYHYN1X19a1HC9AsOz7ur8cc7WyaMoNEhKFg=
+
+Name: lib/armeabi-v7a/libQt6WebViewQuick_armeabi-v7a.so
+SHA-256-Digest: PYvRR7d/bEdZtVk5v881VjFvtYPuO94zSPYWDNrBTCI=
+
+Name: lib/armeabi-v7a/libQt6WebView_armeabi-v7a.so
+SHA-256-Digest: ttUsjGOaiWc2jXamio2ckNAOKwx6Sdqu1kxQtzZ07gY=
+
+Name: lib/armeabi-v7a/libc++_shared.so
+SHA-256-Digest: g1xYn4GZo18TXJYPo2sF7iaCOCprQhjxp6NUcTZlE1w=
+
+Name: lib/armeabi-v7a/libjkbms_armeabi-v7a.so
+SHA-256-Digest: CtauBVmeEFtBmF+JBM0XPl2YtR9JFXt2d1KsQu5d49M=
+
+Name: lib/armeabi-v7a/libplugins_iconengines_qsvgicon_armeabi-v7a.so
+SHA-256-Digest: HZl1iQKGQmFe5Ce7rOEPSmhVnaelDm/RT5TOK8j9CnU=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qgif_armeabi-v7a.so
+SHA-256-Digest: MjJxM7NC4S5/6UtEoq2GnsEX/1s1l3zzisBg25pzrrc=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qicns_armeabi-v7a.so
+SHA-256-Digest: EBc4oX5vyf4zzTYcGQtgWXXhueeHSHRSR1W2u19hOFc=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qico_armeabi-v7a.so
+SHA-256-Digest: iHDm8UsDjV2ReIlU12J44V0R5+aU+2RpHTTkgw09aPw=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qjpeg_armeabi-v7a.so
+SHA-256-Digest: 8xsOujvC9fzcOQw6cRlhT4daCVZytGAASRqtkL7ALNI=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qsvg_armeabi-v7a.so
+SHA-256-Digest: qO4v98F7LkgqBL6vC7RmpjpCxMEOrAtejpcVMO6JywA=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qtga_armeabi-v7a.so
+SHA-256-Digest: 86ubboXtfWYEOP16DTR4mBXQalTXjb7zJinXjSBox10=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qtiff_armeabi-v7a.so
+SHA-256-Digest: eO1A4qAvCZcfg54EQ9btmuctyoan/fOw9chDiCSIZ1A=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qwbmp_armeabi-v7a.so
+SHA-256-Digest: 2sxIt9drw902UasAUJlwHASW+cu3DJCUXOb87Y8vnaU=
+
+Name: lib/armeabi-v7a/libplugins_imageformats_qwebp_armeabi-v7a.so
+SHA-256-Digest: 6Jx2e7xz6xKPhCHJiDHtPysRjWvhN6OCZRKFIIAG6Kw=
+
+Name: lib/armeabi-v7a/libplugins_networkinformation_qandroidnetworkinf
+ ormation_armeabi-v7a.so
+SHA-256-Digest: XxlOABP2BAAFEDG0bDct0tQMo3VCORUkBOV410rAAg0=
+
+Name: lib/armeabi-v7a/libplugins_platforms_qtforandroid_armeabi-v7a.so
+SHA-256-Digest: q16WQ7sSNhr4HFZXsC1T+6TXIMpI3SKUjbPMhDzFBcg=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_debugger_armeabi-v7
+ a.so
+SHA-256-Digest: VwXeJQwiaKhzU9hJIByRt8v2ztLA+Ljx8wNf0r0aQ0M=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_inspector_armeabi-v
+ 7a.so
+SHA-256-Digest: 3saUV9bESfdqlVGJpOgA5q6pHp9nuppo4bC+UIP+4yA=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_local_armeabi-v7a.s
+ o
+SHA-256-Digest: UhNTAgDKFxzW/GIaap3PZaqmePK9BpP5owltg+KrtKU=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_messages_armeabi-v7
+ a.so
+SHA-256-Digest: zrozGmHGAjlsmg0D8kWIoEomfJViCFt2vgvTZ79lWek=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_native_armeabi-v7a.
+ so
+SHA-256-Digest: d4iVjOnv30ee1F7vfex1OIJS5WFtICejsdvDka/3LBo=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_nativedebugger_arme
+ abi-v7a.so
+SHA-256-Digest: 8Qbg3A+/rvZAba5hnxyqtWUVamwFvi+qCDNKrfwOAUk=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_preview_armeabi-v7a
+ .so
+SHA-256-Digest: 95vFhhmbH67ju0IJfLIIY9+BpRZP/4bt9oyG/eNCPsk=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_profiler_armeabi-v7
+ a.so
+SHA-256-Digest: PDJo0bbrreisF9B0qd8/j0gUpu5ImTGixtX3O5mur68=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_quick3dprofiler_arm
+ eabi-v7a.so
+SHA-256-Digest: kTbQcPT8OuYLISQigWbB3h67PGbSoxZmJ2xmJRhEFZU=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_quickprofiler_armea
+ bi-v7a.so
+SHA-256-Digest: aqWuvn+P+ojqNKGvJ7LnM3mWt95W/3oxNSg1o97RhJE=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_server_armeabi-v7a.
+ so
+SHA-256-Digest: 77CMMNLwzTt6NwT6Bw/2r7TiL1ekjpRz/iVpGKya8uU=
+
+Name: lib/armeabi-v7a/libplugins_qmltooling_qmldbg_tcp_armeabi-v7a.so
+SHA-256-Digest: 8eQdeigD5Vb8TqDL4TVP18iZSg6+4/n65Z1A+OcJdjk=
+
+Name: lib/armeabi-v7a/libplugins_tls_qopensslbackend_armeabi-v7a.so
+SHA-256-Digest: R2tyK9HKamEB+mZD9LxTghsaZkU8jOwynGms1V9n99w=
+
+Name: lib/armeabi-v7a/libplugins_vectorimageformats_qlottievectorimage
+ _armeabi-v7a.so
+SHA-256-Digest: 82FsrfK9FFNBglxGjOWF8R2k32yPH+UwpuxcSfkULLc=
+
+Name: lib/armeabi-v7a/libplugins_webview_qtwebview_android_armeabi-v7a
+ .so
+SHA-256-Digest: 4CMZcySpnXL2jzIoE5BqMHlLwClqtRzHac9m803Afvk=
+
+Name: lib/armeabi-v7a/libprotocore.so
+SHA-256-Digest: x7VP9m2HV90en8p5WcIGi+fLxuN4V9Z6eNJGegC4mhc=
+
+Name: lib/armeabi-v7a/libprotoqml.so
+SHA-256-Digest: kx/Bl6ESL1+WEt1Q3JhzJn2XjuOlCwGBJdTa5RGt9gg=
+
+Name: lib/armeabi-v7a/libqml_QtQml_Models_modelsplugin_armeabi-v7a.so
+SHA-256-Digest: uitgWa7qCJvgcSYkmBx1oQxvEzTwEm7EoL3fXhKY5KA=
+
+Name: lib/armeabi-v7a/libqml_QtQml_WorkerScript_workerscriptplugin_arm
+ eabi-v7a.so
+SHA-256-Digest: sTPqUpwqx2Jk/H3FzXFM1KcrFSHc0CE2GcTC75VMN1s=
+
+Name: lib/armeabi-v7a/libqml_QtQml_qmlplugin_armeabi-v7a.so
+SHA-256-Digest: 8bgQxnnAJBSIT2mlPYn5KDNNfVeddOYpr2fQRRQ2N+c=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Basic_impl_qtquickcontro
+ ls2basicstyleimplplugin_armeabi-v7a.so
+SHA-256-Digest: SUmMywQgRd4NtRIwxm4f36wdIFmBkSYxZZmOOpkgxdg=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Basic_qtquickcontrols2ba
+ sicstyleplugin_armeabi-v7a.so
+SHA-256-Digest: tf05J9rWrP9eA012yAE5aBwNjchhRePoiX5Dfaf2FTs=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_FluentWinUI3_impl_qtquic
+ kcontrols2fluentwinui3styleimplplugin_armeabi-v7a.so
+SHA-256-Digest: JaU9rN9mjS8eULPxP/tioS9ij+ZEtQ77shIkhpeIc8k=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_FluentWinUI3_qtquickcont
+ rols2fluentwinui3styleplugin_armeabi-v7a.so
+SHA-256-Digest: Bjny96dCaFlAsZshPSd40+XJq6xCngjnPJTkFAa/zcs=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Fusion_impl_qtquickcontr
+ ols2fusionstyleimplplugin_armeabi-v7a.so
+SHA-256-Digest: 1XR8HBkaM+vpvyyEYGgG0o0aH9iVhDlkLCigDRL5YTE=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Fusion_qtquickcontrols2f
+ usionstyleplugin_armeabi-v7a.so
+SHA-256-Digest: hRRo+S64/zyK9vonnV3KmV8n6yTcwVAntQFAUABHISA=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Imagine_impl_qtquickcont
+ rols2imaginestyleimplplugin_armeabi-v7a.so
+SHA-256-Digest: oUqqZtXBPYbrp92aqfveal97gMCGw1S2q6BXSiQb1c4=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Imagine_qtquickcontrols2
+ imaginestyleplugin_armeabi-v7a.so
+SHA-256-Digest: e5uR+cvHr932QDdRozPpxgoHm8n1PZDeywcFR35jSYA=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Material_impl_qtquickcon
+ trols2materialstyleimplplugin_armeabi-v7a.so
+SHA-256-Digest: rbCQUXzlei+lMjqAeb4x8myqEKRlyTUDySo6y9ZwMxY=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Material_qtquickcontrols
+ 2materialstyleplugin_armeabi-v7a.so
+SHA-256-Digest: JcGN8r5ux1a1ikYNJXAplxCUFtBea/l1K5pidWuXTkY=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Universal_impl_qtquickco
+ ntrols2universalstyleimplplugin_armeabi-v7a.so
+SHA-256-Digest: oVST3Q64kM/KA6809WKEBFFQj4mTMCUKW/sUsZLTf00=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_Universal_qtquickcontrol
+ s2universalstyleplugin_armeabi-v7a.so
+SHA-256-Digest: mnwrDBRXwddJ0TOgqYg3WtvCEyyiQtW9iQyy4opARks=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_impl_qtquickcontrols2imp
+ lplugin_armeabi-v7a.so
+SHA-256-Digest: t3tFUt3b2xbvWqgsYyU/aTk1YJ1otFsVYnWkkGNG4jI=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Controls_qtquickcontrols2plugin_a
+ rmeabi-v7a.so
+SHA-256-Digest: /50ZzHi1uTY/0OVxg9Q3jS0iTCDdoOkN+2GkezV/1GE=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Dialogs_qtquickdialogsplugin_arme
+ abi-v7a.so
+SHA-256-Digest: 6pI+SdK/AaafRtg80KvKoRwyPP8hH9h48T1Fxwqv/2I=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Dialogs_quickimpl_qtquickdialogs2
+ quickimplplugin_armeabi-v7a.so
+SHA-256-Digest: ssSP0vBIGk1ZzYlqXcdD9Ttf7EzLoUcbh6g37pzJ6WQ=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Effects_effectsplugin_armeabi-v7a
+ .so
+SHA-256-Digest: QnzDjEten59ArgQUa/g7hNHKH26TYp3ecohzCkzaOu0=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Layouts_qquicklayoutsplugin_armea
+ bi-v7a.so
+SHA-256-Digest: g2IrB0bUdHYMbRammNDTtXaZqV0Dwo0bbcs7qLCu8io=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Shapes_qmlshapesplugin_armeabi-v7
+ a.so
+SHA-256-Digest: 2eEIegMlfVbCtW18wTNjFPtHJoB0Hr/O3vRdgRWzQI0=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Templates_qtquicktemplates2plugin
+ _armeabi-v7a.so
+SHA-256-Digest: kRJoqZbhdNQjDSkcv3v83I980IlEuqVeosbwvrF7zK4=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_Window_quickwindowplugin_armeabi-
+ v7a.so
+SHA-256-Digest: syoK3rNanveOSS1/HR+w04R+Ty/Hhq2A8wsWqySmBIc=
+
+Name: lib/armeabi-v7a/libqml_QtQuick_qtquick2plugin_armeabi-v7a.so
+SHA-256-Digest: 7++HoMHgRPaAFvoy7OCYneoTV+Ia+WfYRNOBwm87rmc=
+
+Name: lib/armeabi-v7a/libqml_Qt_labs_folderlistmodel_qmlfolderlistmode
+ lplugin_armeabi-v7a.so
+SHA-256-Digest: iZvJmU73ncgE09ZuiO/LWF+Xa6EyxJ7kUJgprlJz/4o=
+
+Name: lib/armeabi-v7a/libqml_Qt_labs_qmlmodels_labsmodelsplugin_armeab
+ i-v7a.so
+SHA-256-Digest: bcOsZsEz5vPowlsSc3OHLsexaS4P/QkGYIRaMgPuIzE=
+
+Name: res/-P.xml
+SHA-256-Digest: mnjcg/rksxaSBXYnIhH3zz94+U+292jv+oJG5UW+frg=
+
+Name: res/-t.png
+SHA-256-Digest: CTZE3NpA3HhKdcT3jSLL7dVIqxyQPu7q+JE3k4x61Eg=
+
+Name: res/2H.png
+SHA-256-Digest: zR/jvy0jKFfqrprf/dDmMAoHezjkMWm4+3j8UAEnR0o=
+
+Name: res/2K.9.png
+SHA-256-Digest: Qq7gsDiD6U315UM0ijl9EwLBuCIYlYcag7gYmfWpZHs=
+
+Name: res/2c.png
+SHA-256-Digest: JvDvW6vV0TU+x0rvYmhdkM3C1NY8r3LvcwY0NlUN8eA=
+
+Name: res/2c1.png
+SHA-256-Digest: 4LBNYqlWuU03KMDj5NYXegbrevswFoCC6th4aCqK+mM=
+
+Name: res/3c.png
+SHA-256-Digest: rR+HTVvo9Dzpg/7ysCsKFoiYOCiPTK2kftLoOL0dbUo=
+
+Name: res/3o.png
+SHA-256-Digest: eFmwYvgpwdJ+2h7qIRU22h61Z3CuaDuSfvJVmnXXEEE=
+
+Name: res/5-.png
+SHA-256-Digest: B5K0M4I3HxSK+N/wsZ7gnf4neXzeKKD8c/D5IOlCJzk=
+
+Name: res/5c.png
+SHA-256-Digest: tE7to016Upwv5VcZ6wmPopcHyqkdGN4Gp6d11ua8+XM=
+
+Name: res/7L.png
+SHA-256-Digest: nckKixWnZJ9ziTNAHR8tHB8PfUwshstsDrmdJddXLKw=
+
+Name: res/8K.xml
+SHA-256-Digest: s1zvqXG/pDGN1zDd1Bkxn86YFuHG0ziPwnNCuDD7nGg=
+
+Name: res/8p.png
+SHA-256-Digest: It+qH40DRmDMpiPCLtjT9RAK49Ho7n1ahKL4lgtJKDc=
+
+Name: res/9X.png
+SHA-256-Digest: jKLUa5nzqyIZwOi5aCEnzy+tR1548OgzXAaMIRM06qU=
+
+Name: res/9m.xml
+SHA-256-Digest: wzOWuxtScX33216M3+ngxtR+IUZkhzsPZG86vOuOwds=
+
+Name: res/AT.png
+SHA-256-Digest: JvDvW6vV0TU+x0rvYmhdkM3C1NY8r3LvcwY0NlUN8eA=
+
+Name: res/C_.9.png
+SHA-256-Digest: qGdqF5OsgxD/sSmGIy32bfCS0pwkKu7cK3NVbAENONw=
+
+Name: res/DF.png
+SHA-256-Digest: B5K0M4I3HxSK+N/wsZ7gnf4neXzeKKD8c/D5IOlCJzk=
+
+Name: res/DO.png
+SHA-256-Digest: nckKixWnZJ9ziTNAHR8tHB8PfUwshstsDrmdJddXLKw=
+
+Name: res/DU.png
+SHA-256-Digest: JvDvW6vV0TU+x0rvYmhdkM3C1NY8r3LvcwY0NlUN8eA=
+
+Name: res/G-.png
+SHA-256-Digest: eFmwYvgpwdJ+2h7qIRU22h61Z3CuaDuSfvJVmnXXEEE=
+
+Name: res/Ma.9.png
+SHA-256-Digest: 0nr0NRAcpMvsDIQL0waHkYzTnrg6qxSHQghVYjpFmYs=
+
+Name: res/Oy.xml
+SHA-256-Digest: COxfVfCpxouDKUmTAL3kIO8OEfjR5kdeM7eKTBPQQ/g=
+
+Name: res/S8.xml
+SHA-256-Digest: lVXdV0M3n3hae+VUk0RfNb0BasHD0Wn62X4Opnc2leM=
+
+Name: res/U-.9.png
+SHA-256-Digest: 4Xdh7SgO3ZPXFBvVBLcPnp4VqGUiiNnmMzv0zpZO+EQ=
+
+Name: res/Ws.xml
+SHA-256-Digest: 3WHuFKTgO9kQT6QKctB0L8kmqw2EO8b/eIbi8LxN6mk=
+
+Name: res/XX.png
+SHA-256-Digest: nckKixWnZJ9ziTNAHR8tHB8PfUwshstsDrmdJddXLKw=
+
+Name: res/_c.png
+SHA-256-Digest: NjmXhzdqpAAEmwkSfwgF5lCNfEsgrzNoI4U8rpxhiOg=
+
+Name: res/a0.xml
+SHA-256-Digest: l2ORORTGoMCTE+VeAM7mOKDNH3QXF2qnhw7WdJ9Ar84=
+
+Name: res/c6.xml
+SHA-256-Digest: s4AaovZg3i0QvPiv3aWX5bZWfwheJUJftpsh0tsjBPY=
+
+Name: res/c7.png
+SHA-256-Digest: NjmXhzdqpAAEmwkSfwgF5lCNfEsgrzNoI4U8rpxhiOg=
+
+Name: res/cA.xml
+SHA-256-Digest: xYwHfRnR1KpqiCPT7E7e0BKsjY/dQ+LchcKqzGQxWbM=
+
+Name: res/cV.xml
+SHA-256-Digest: chdjl8yzkWLsqbBHfEiuAMfXbUnaAVdIMwpXYGIW3z8=
+
+Name: res/df.xml
+SHA-256-Digest: kJkqBbyX0HWKelSMpumgXnLLfOehSjclPvvszvBpLqM=
+
+Name: res/eZ.png
+SHA-256-Digest: eFmwYvgpwdJ+2h7qIRU22h61Z3CuaDuSfvJVmnXXEEE=
+
+Name: res/gK.9.png
+SHA-256-Digest: L3+9oLpuU+mkfi/A4k4yxEfGE6WAjC1ihdxlHoOgetc=
+
+Name: res/iQ.xml
+SHA-256-Digest: ZxZIhJbndIIqFjC3nvNPNgEkN0gyqJBP5ECR38ufO/4=
+
+Name: res/je.9.png
+SHA-256-Digest: IfC1UoC+ELGHzv+O3vSlpwR2g+bp/PR95BCqODn0EJQ=
+
+Name: res/kv.png
+SHA-256-Digest: rR+HTVvo9Dzpg/7ysCsKFoiYOCiPTK2kftLoOL0dbUo=
+
+Name: res/lR.xml
+SHA-256-Digest: SglWT1RYm4pFFbF3z4BAbrtqiEIckUvtsjA5cVc/+Hs=
+
+Name: res/lY.png
+SHA-256-Digest: NjmXhzdqpAAEmwkSfwgF5lCNfEsgrzNoI4U8rpxhiOg=
+
+Name: res/nJ.png
+SHA-256-Digest: B5K0M4I3HxSK+N/wsZ7gnf4neXzeKKD8c/D5IOlCJzk=
+
+Name: res/nz.xml
+SHA-256-Digest: mkIP5syTWgTb9T2LTzWMbJFW4F05juIXTt7Q5xBW38g=
+
+Name: res/o_.9.png
+SHA-256-Digest: IDQyIvn3ndVlw6IkhJTUUucIIKwcQ3Fzw4ut1F+WKv0=
+
+Name: res/pY.png
+SHA-256-Digest: hDDsAD4APz8roveNSP0VDiVAdmflMOguh6fUhBwP1nY=
+
+Name: res/pu.png
+SHA-256-Digest: qgAIjQ2f2XvZLtn/0ptUu2mkiphKpzRIzlU/udgSvkE=
+
+Name: res/rh.png
+SHA-256-Digest: rR+HTVvo9Dzpg/7ysCsKFoiYOCiPTK2kftLoOL0dbUo=
+
+Name: res/s4.png
+SHA-256-Digest: DXc+YsdWQiMTJihGx4flj2fg7ofkXhrplCAC6BbEy54=
+
+Name: res/sA.9.png
+SHA-256-Digest: DGMox7JCBXCn7DizvrO6yaKdiVrBq3I5MVq6cmZBhZM=
+
+Name: res/vL.9.png
+SHA-256-Digest: mcFNaFW4viltWAF9N1G43IScR7bR2Aq2FP+QdQgORhs=
+
+Name: res/wN.9.png
+SHA-256-Digest: GLMo2AF+Z31arT29ZrrjVrXKyXjG8GcJOOpkjlHQ62Y=
+
+Name: res/xN.xml
+SHA-256-Digest: K/Sfpa/kZ+cEF8XIftf7rbBFqWYL+7AgxYUz8f8SvsU=
+
+Name: res/xa.9.png
+SHA-256-Digest: PgmvohxFNywDVZjAF8j7QFptZ45suE3IV1gcs7QOSC0=
+
+Name: res/yj.png
+SHA-256-Digest: OjGRyC3Me0zlveKVzFYh4HFR301OCMyOiUEN/iwQHW8=
+
+Name: res/z-.9.png
+SHA-256-Digest: VZv3g9dlwCM46XlSvcnGaJx/+ZCQuMmBM2kRjaiwgPA=
+
+Name: resources.arsc
+SHA-256-Digest: C/oXk2m+JMj42uTKsEO0jqsgJfLJdcNbjPJ7A0yvxWw=
+

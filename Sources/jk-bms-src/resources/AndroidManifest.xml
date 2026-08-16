@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:versionCode="233"
+    android:versionName="5.12.0"
+    android:installLocation="auto"
+    android:compileSdkVersion="35"
+    android:compileSdkVersionCodename="15"
+    package="com.jktech.bms"
+    platformBuildVersionCode="35"
+    platformBuildVersionName="15">
+    <uses-sdk
+        android:minSdkVersion="23"
+        android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30"/>
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="true"/>
+    <supports-screens
+        android:anyDensity="true"
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="true"/>
+    <permission
+        android:name="com.jktech.bms.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:protectionLevel="signature"/>
+    <uses-permission android:name="com.jktech.bms.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/icon"
+        android:name="org.qtproject.qt.android.bindings.QtApplication"
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:extractNativeLibs="true"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:requestLegacyExternalStorage="true">
+        <activity
+            android:theme="@android:style/Theme.Wallpaper"
+            android:label="@string/app_name"
+            android:name="com.smartsoft.ble.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="unspecified"
+            android:configChanges="fontScale|layoutDirection|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|locale|mnc|mcc">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="jkbms"/>
+            <meta-data
+                android:name="android.app.repository"
+                android:value="default"/>
+            <meta-data
+                android:name="android.app.qt_libs_resource_id"
+                android:resource="@array/qt_libs"/>
+            <meta-data
+                android:name="android.app.bundled_libs_resource_id"
+                android:resource="@array/bundled_libs"/>
+            <meta-data
+                android:name="android.app.bundle_local_qt_libs"
+                android:value="-- %%BUNDLE_LOCAL_QT_LIBS%% --"/>
+            <meta-data
+                android:name="android.app.bundled_in_lib_resource_id"
+                android:resource="@array/bundled_in_lib"/>
+            <meta-data
+                android:name="android.app.bundled_in_assets_resource_id"
+                android:resource="@array/bundled_in_assets"/>
+            <meta-data
+                android:name="android.app.use_local_qt_libs"
+                android:value="-- %%USE_LOCAL_QT_LIBS%% --"/>
+            <meta-data
+                android:name="android.app.libs_prefix"
+                android:value="/data/local/tmp/qt/"/>
+            <meta-data
+                android:name="android.app.load_local_libs_resource_id"
+                android:resource="@array/load_local_libs"/>
+            <meta-data
+                android:name="android.app.load_local_libs"
+                android:value="-- %%INSERT_LOCAL_LIBS%% --"/>
+            <meta-data
+                android:name="android.app.load_local_jars"
+                android:value="-- %%INSERT_LOCAL_JARS%% --"/>
+            <meta-data
+                android:name="android.app.static_init_classes"
+                android:value="-- %%INSERT_INIT_CLASSES%% --"/>
+            <meta-data
+                android:name="android.app.background_running"
+                android:value="true"/>
+            <meta-data
+                android:name="android.app.auto_screen_scale_factor"
+                android:value="false"/>
+            <meta-data
+                android:name="android.app.extract_android_style"
+                android:value="minimal"/>
+            <meta-data
+                android:name="android.app.splash_screen_drawable"
+                android:resource="@drawable/splashscreen"/>
+            <meta-data
+                android:name="android.app.splash_screen_drawable_portrait"
+                android:resource="@drawable/splashscreen_port"/>
+            <meta-data
+                android:name="android.app.splash_screen_drawable_landscape"
+                android:resource="@drawable/splashscreen_land"/>
+            <meta-data
+                android:name="android.app.splash_screen_sticky"
+                android:value="true"/>
+        </activity>
+        <service android:name="com.smartsoft.ble.BleService">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="jkbms"/>
+        </service>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:exported="false"
+            android:authorities="com.jktech.bms.file-provider"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"/>
+        </provider>
+        <meta-data
+            android:name="android:name=ScopedStorage"
+            android:value="true"/>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:exported="false"
+            android:authorities="com.jktech.bms.androidx-startup">
+            <meta-data
+                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+                android:value="androidx.startup"/>
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:permission="android.permission.DUMP"
+            android:enabled="true"
+            android:exported="true"
+            android:directBootAware="false">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

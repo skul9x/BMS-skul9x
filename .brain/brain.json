@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "schema_version": "1.1.0",
+    "awf_version": "4.0.0"
+  },
+  "project": {
+    "name": "BMS-skul9x (JK-BMS Custom Android App & Research)",
+    "type": "Android (Kotlin) / Jetpack Compose / Material 3 / BLE IoT",
+    "status": "plan_ready_for_implementation"
+  },
+  "tech_stack": {
+    "language": "Kotlin",
+    "ui_framework": "Jetpack Compose + Material 3",
+    "architecture": "Clean Architecture (MVI / MVVM) + Kotlin Coroutines / StateFlow",
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "application_id": "com.example.bms_skul9x",
+    "ble_service_uuid": "0000ffe0-0000-1000-8000-00805f9b34fb",
+    "ble_notify_uuid": "0000ffe1-0000-1000-8000-00805f9b34fb",
+    "ble_write_uuid": "0000ffe1-0000-1000-8000-00805f9b34fb",
+    "ble_descriptor_uuid": "00002902-0000-1000-8000-00805f9b34fb"
+  },
+  "knowledge_items": {
+    "decompiled_path": "D:/skul9x/NghienCuu/Sources/jk-bms-src",
+    "app_path": "D:/skul9x/NghienCuu/app",
+    "plans_path": "D:/skul9x/NghienCuu/plans/260815-2220-jk-bms-realtime-app",
+    "ble_protocol": "JK02 / JK04 BLE Protocol (Request header: AA 55 90 EB, Response header: 55 AA EB 90)",
+    "crc_algorithm": "Modulo 256 sum (sum of bytes 0..N-1 & 0xFF == byte N)",
+    "frame_size": "~300 to 320 bytes assembled across fragmented BLE MTU chunks",
+    "cell_count_support": "4S to 32S lithium packs"
+  }
+}

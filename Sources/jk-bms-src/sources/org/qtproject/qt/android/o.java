@@ -1,0 +1,5 @@
+package org.qtproject.qt.android;
+
+/* JADX INFO: loaded from: classes.dex */
+public abstract /* synthetic */ class o {
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="androidx_startup">androidx.startup</string>
+    <string name="app_name">极空BMS</string>
+    <string name="bundle_local_qt_libs">1</string>
+    <string name="dialogui_alert_msg_format" formatted="false">Please go to Settings-Application &amp; management-Permissions-%s (Turn on %s permission. Bluetooth needs location permission to be scanned!)</string>
+    <string name="dialogui_alert_title_format">Permission %s have been disabled</string>
+    <string name="dialogui_locserver_goto_notify">Please go to Settings-Security &amp; Privacy-Location access (Open Access my location)</string>
+    <string name="dialogui_locserver_not_open">Phone does not turn on location services</string>
+    <string name="fatal_error_msg">Your application encountered a fatal error and cannot continue.</string>
+    <string name="permission_cancel">Cancel</string>
+    <string name="permission_get_failure">Get permission of location failure</string>
+    <string name="permission_go_settings">Go to Settings</string>
+    <string name="permission_location">Location</string>
+    <string name="system_libs_prefix" />
+    <string name="use_local_qt_libs">1</string>
+</resources>

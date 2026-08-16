@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="bundled_in_assets">
+    </array>
+    <array name="bundled_in_lib">
+    </array>
+    <array name="bundled_libs">
+    </array>
+    <array name="load_local_libs">
+        <item>armeabi-v7a;libplugins_platforms_qtforandroid_armeabi-v7a.so:libplugins_webview_qtwebview_android_armeabi-v7a.so</item>
+    </array>
+    <array name="qt_libs">
+        <item>armeabi-v7a;c++_shared</item>
+        <item>armeabi-v7a;Qt6Core_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Concurrent_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Gui_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Network_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6OpenGL_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Qml_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QmlModels_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QmlWorkerScript_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QmlMeta_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Quick_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickTemplates2_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6WebView_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6WebViewQuick_armeabi-v7a</item>
+        <item>armeabi-v7a;protocore</item>
+        <item>armeabi-v7a;protoqml</item>
+        <item>armeabi-v7a;Qt6Quick3DUtils_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Svg_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6LottieVectorImageHelpers_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6Lottie_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickShapes_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickVectorImageGenerator_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6LottieVectorImageGenerator_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2Impl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2FusionStyleImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2Fusion_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2MaterialStyleImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2Material_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2ImagineStyleImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2Imagine_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2UniversalStyleImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2Universal_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2FluentWinUI3StyleImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2BasicStyleImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickControls2Basic_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickEffects_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickLayouts_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6LabsQmlModels_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickDialogs2Utils_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickDialogs2QuickImpl_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6QuickDialogs2_armeabi-v7a</item>
+        <item>armeabi-v7a;Qt6LabsFolderListModel_armeabi-v7a</item>
+    </array>
+</resources>

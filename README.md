@@ -1,212 +1,207 @@
-# ⚡ JK-BMS Realtime Android App (`BMS-skul9x`)
+# ⚡ Ứng dụng Giám sát & Điều khiển JK-BMS Thời gian thực (`BMS-skul9x`)
 
-[![Android](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%2B)-3DDC84?style=flat-square&logo=android)](https://www.android.com/)
-[![Kotlin](https://img.shields.io/badge/Language-Kotlin%202.0.21-7F52FF?style=flat-square&logo=kotlin)](https://kotlinlang.org/)
-[![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose%20Material%203-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture%20%2B%20MVI-brightgreen?style=flat-square)](https://developer.android.com/topic/architecture)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![Android](https://img.shields.io/badge/Nền_tảng-Android%208.0%2B%20(API%2026%2B)-3DDC84?style=flat-square&logo=android)](https://www.android.com/)
+[![Kotlin](https://img.shields.io/badge/Ngôn_ngữ-Kotlin%202.0.21-7F52FF?style=flat-square&logo=kotlin)](https://kotlinlang.org/)
+[![Jetpack Compose](https://img.shields.io/badge/Giao_diện-Jetpack%20Compose%20Material%203-4285F4?style=flat-square&logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
+[![Kiến trúc](https://img.shields.io/badge/Kiến_trúc-Clean%20Architecture%20%2B%20MVI-brightgreen?style=flat-square)](https://developer.android.com/topic/architecture)
+[![Giấy phép](https://img.shields.io/badge/Giấy_phép-MIT-blue?style=flat-square)](LICENSE)
 
-A modern, responsive, high-performance Android application engineered for real-time monitoring, telemetry telemetry decoding, and active switch control of **Jikong (JK) Smart Battery Management Systems (BMS)** over Bluetooth Low Energy (BLE).
-
----
-
-## 🌟 Key Features
-
-### 🔋 Real-Time Battery Telemetry
-- **High-Precision Electrical Readouts:** Live monitoring of Total Pack Voltage (V), Charge/Discharge Current (A), Instantaneous Power (W), and State of Charge (SoC %).
-- **Capacity & Longevity Tracking:** Remaining & Total Capacity (Ah), Lifetime Cycle Count, Cumulative Cycle Capacity (Ah), State of Health (SoH %), and BMS Uptime.
-- **Multi-Sensor Thermal Monitoring:** Dedicated temperature readouts for Power MOSFETs, Battery Sensor 1, and Battery Sensor 2 with sub-zero (°C) signed support.
-
-### 📊 Individual Cell Voltage Visualizer & Active Balancing
-- **Cell Matrix Grid:** Adaptive visualizer supporting 4S up to 32S battery packs (LiFePO4, NMC, LTO).
-- **Automated Metric Highlights:**
-  - **Highest Cell ($V_{max}$):** Highlighted with vibrant Emerald Green.
-  - **Lowest Cell ($V_{min}$):** Highlighted with Amber Warning.
-  - **Delta Cell Voltage ($\Delta V$):** Real-time millivolt ($mV$) differential calculation.
-  - **Average Voltage ($V_{avg}$):** Pack-wide mean cell potential.
-- **Active Balancing Status:** Real-time badge indicators for cells currently undergoing active energy transfer balancing.
-
-### 🎛️ MOSFET Switch & Active Balancer Controls
-- **Charge MOS Switch:** Safe toggling of the charging power MOSFET switch (`0x1D`).
-- **Discharge MOS Switch:** Safe toggling of the discharging power MOSFET switch (`0x1E`).
-- **Active Balancer Switch:** Remote activation/deactivation of the active balancing circuit (`0x1F`).
-- **Immediate State Feedback:** Real-time UI updates reflecting switch state acknowledgment.
-
-### 🛡️ Safety Diagnostics & Alarm Center
-- **Automated Bitmask Decoder:** Detects and translates 16 hardware alarm flags into clear visual warnings:
-  - Pack Overvoltage (OVP) & Undervoltage (UVP)
-  - Cell Overvoltage & Cell Undervoltage
-  - MOS & Battery High/Low Temperature Protection
-  - Charge & Discharge Overcurrent Protection
-  - Short Circuit & Hardware Sensor Faults
-
-### 📡 Low-Latency BLE Radar Scanner
-- **Radar Visualizer:** Pulse-ripple radar animation displaying nearby JK-BMS peripherals.
-- **Signal Quality Metric:** Real-time RSSI signal strength in dBm with color-coded classification.
-- **High MTU Support:** Automatic negotiation for high MTU (512 bytes) with dynamic chunk handling.
-- **Exponential Backoff Reconnect:** Automatic, resilient auto-reconnect engine (1s, 2s, 4s, 8s, 16s) on unexpected link drops.
-
-### 🎮 Built-in Virtual BMS Simulator (Demo Mode)
-- **Instant Hardware-Free Testing:** Explore full dashboard functionality, graphs, alarms, and controls without physical hardware.
-- **Realistic Protocol Synthesis:** Generates authentic 300-byte binary JK02/JK04 response frames with dynamic cell variations, current fluctuations, thermal drift, and 20-byte BLE MTU packet chunking.
+Ứng dụng Android hiện đại, mượt mà và hiệu năng cao được xây dựng hoàn toàn bằng **Kotlin** và **Jetpack Compose (Material 3)**, chuyên dụng để giám sát dữ liệu đo xa (telemetry), kiểm tra điện áp từng cell pin, quản lý cảnh báo an toàn và điều khiển các khóa điện tử MOSFET của mạch quản lý pin thông minh **Jikong (JK-BMS)** qua kết nối Bluetooth Low Energy (BLE).
 
 ---
 
-## 🏗️ Architecture & Technology Stack
+## 🌟 Tính Năng Nổi Bật
 
-The codebase is built strictly adhering to **Clean Architecture** principles and **MVI (Model-View-Intent)** state management with unidirectional data flow (UDF).
+### 🔋 1. Giám Sát Thông Số Pin Thời Gian Thực
+- **Đo lường điện áp & dòng điện độ chính xác cao:** Hiển thị liên tục Điện áp tổng pack pin ($V$), Dòng điện sạc/xả ($A$), Công suất tức thời ($W$), và Phần trăm dung lượng pin ($SoC\%$).
+- **Theo dõi tuổi thọ & dung lượng:** Dung lượng khả dụng ($Ah$), Dung lượng thiết kế ($Ah$), Số chu kỳ sạc/xả (Cycle Count), Tổng dung lượng tích lũy, Tình trạng sức khỏe pin ($SoH\%$) và Thời gian hoạt động liên tục (Uptime).
+- **Cảm biến nhiệt độ đa điểm:** Đọc nhiệt độ khối công suất Power MOSFET, Cảm biến nhiệt 1 và Cảm biến nhiệt 2 (hỗ trợ hiển thị nhiệt độ âm dưới $0^\circ\text{C}$).
+
+### 📊 2. Trực Quan Hóa Điện Áp Từng Cell Pin & Cân Bằng Chủ Động
+- **Lưới hiển thị Cell thích ứng:** Hỗ trợ từ 4S đến 32S (cho pin LiFePO4, Lithium-ion NMC, LTO).
+- **Tự động làm nổi bật các chỉ số quan trọng:**
+  - **Cell điện áp cao nhất ($V_{max}$):** Đánh dấu màu Xanh Ngọc (Emerald Green).
+  - **Cell điện áp thấp nhất ($V_{min}$):** Đánh dấu màu Vàng Cảnh Báo (Amber Warning).
+  - **Độ lệch điện áp ($\Delta V$):** Tính toán tức thời mức chênh lệch giữa cell cao nhất và thấp nhất theo đơn vị millivolt ($mV$).
+  - **Điện áp trung bình ($V_{avg}$):** Giá trị điện áp trung bình toàn bộ pack pin.
+- **Trạng thái Cân bằng chủ động (Active Balancing):** Huy hiệu (Badge) phát sáng động ngay trên cell đang được truyền năng lượng cân bằng.
+
+### 🎛️ 3. Điều Khiển Khóa MOSFET & Mạch Cân Bằng
+- **Khóa Sạc (Charge MOS):** Bật/tắt cổng sạc an toàn qua mã lệnh `0x1D`.
+- **Khóa Xả (Discharge MOS):** Bật/tắt cổng cấp nguồn tải ra qua mã lệnh `0x1E`.
+- **Cân Bằng Chủ Động (Active Balancer):** Kích hoạt/ngắt mạch cân bằng chủ động qua mã lệnh `0x1F`.
+- **Phản hồi trạng thái tức thời:** Cập nhật giao diện ngay khi BMS xác nhận lệnh.
+
+### 🛡️ 4. Trung Tâm Cảnh Báo & Chẩn Đoán An Toàn
+- **Bộ giải mã cờ lỗi tự động:** Phân tích bitmask 16 bit từ BMS và hiển thị cảnh báo trực quan:
+  - Quá áp pack pin (Pack Overvoltage - OVP) & Thấp áp pack pin (Pack Undervoltage - UVP)
+  - Quá áp từng cell & Thấp áp từng cell
+  - Quá nhiệt MOSFET & Quá nhiệt/quá lạnh cell pin
+  - Quá dòng sạc & Quá dòng xả
+  - Bảo vệ ngắn mạch & Cảnh báo dung lượng thấp
+
+### 📡 5. Radar Quét BLE Độ Trễ Thấp & Tự Động Kết Nối Lại
+- **Radar trực quan:** Hiệu ứng sóng radar mở rộng hiển thị các thiết bị JK-BMS xung quanh.
+- **Chỉ số sóng RSSI:** Hiển thị cường độ tín hiệu $dBm$ kèm phân loại chất lượng sóng (Rất tốt, Tốt, Trung bình, Yếu).
+- **Thương lượng MTU cao (512 bytes):** Tối ưu hóa băng thông nhận gói tin không bị nghẽn.
+- **Tự động kết nối lại (Auto-Reconnect):** Cơ chế Reconnect thông minh theo hàm số mũ (1s, 2s, 4s, 8s, 16s) khi mất kết nối đột ngột ngoài tầm sóng.
+
+### 🎮 6. Trình Giả Lập Virtual JK-BMS Tích Hợp (Demo Mode)
+- **Trải nghiệm tức thì không cần phần cứng:** Cho phép dùng thử toàn bộ chức năng bảng điều khiển, biểu đồ, nút gạt switch ngay trên app.
+- **Tổng hợp luồng dữ liệu chuẩn:** Tạo khung nhị phân 300 bytes mô phỏng chuẩn xác dao động điện áp 16 cell, dòng nạp xả, nhiệt độ và phân mảnh gói tin BLE MTU 20 bytes / 128 bytes.
+
+---
+
+## 🏗️ Kiến Trúc Hệ Thống & Công Nghệ
+
+Dự án áp dụng chặt chẽ mô hình **Clean Architecture** kết hợp mô hình quản lý trạng thái **MVI (Model-View-Intent)** với luồng dữ liệu một chiều (Unidirectional Data Flow - UDF):
 
 ```
-┌────────────────────────────────────────────────────────┐
-│                   Presentation Layer                   │
-│   Jetpack Compose UI (Material 3) + BmsViewModel       │
-└───────────────────────────▲────────────────────────────┘
-                            │ (StateFlow / BmsUiIntent)
-┌───────────────────────────┴────────────────────────────┐
-│                      Domain Layer                      │
-│   UseCases (ScanDevices, ConnectBms, ObserveTelemetry) │
-│   Repository Abstraction (BmsRepository)               │
-└───────────────────────────▲────────────────────────────┘
-                            │
-┌───────────────────────────┴────────────────────────────┐
-│                       Data Layer                       │
-│  ├─ BLE Manager & GattQueue (Serialized GATT ops)      │
-│  ├─ Protocol Decoder (JkFrameParser, JkChecksum)       │
-│  ├─ Packet Assembler (JkPacketAssembler - 300B MTU)    │
-│  └─ Mock Engine (MockJkBmsEngine - Virtual Simulator)  │
-└────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                    Presentation Layer (UI)                      │
+│     Jetpack Compose (Material 3) + BmsViewModel (StateFlow)     │
+└────────────────────────────────▲────────────────────────────────┘
+                                 │ (BmsUiState / BmsUiIntent)
+┌────────────────────────────────┴────────────────────────────────┐
+│                          Domain Layer                           │
+│   UseCases (ScanDevices, ConnectBms, ObserveTelemetry, Switch)  │
+│   Repository Interface (BmsRepository)                          │
+└────────────────────────────────▲────────────────────────────────┘
+                                 │
+┌────────────────────────────────┴────────────────────────────────┐
+│                           Data Layer                            │
+│  ├─ BLE Core: BleConnectionManager, BleScanner, GattQueue       │
+│  ├─ Protocol Engine: JkFrameParser, JkChecksum, JkCommand       │
+│  ├─ Packet Assembler: JkPacketAssembler (Ghép mảnh BLE MTU)     │
+│  └─ Virtual Simulator: MockJkBmsEngine (Giả lập phần cứng)      │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-- **UI Framework:** Jetpack Compose (Kotlin 2.0 compiler) with Material 3.
-- **Concurrency & Streams:** Kotlin Coroutines, `StateFlow`, and `SharedFlow`.
-- **Bluetooth Stack:** Android BLE API (API 26 to API 35) with serialized `GattQueue` to prevent GATT collision errors (`133`).
-- **Binary Parser:** Pure Kotlin high-performance binary frame parser with zero Android framework dependencies.
-- **Testing:** JUnit 4, Google Truth, MockK, and `kotlinx-coroutines-test`.
+- **Giao diện người dùng:** Jetpack Compose Material 3 với bảng màu High-Tech Dark Energy (`DarkSlateBg #0D1117`, `CardSurface #161B22`, `CyanAccent #00E5FF`, `EmeraldGreen #00E676`).
+- **Xử lý bất đồng bộ:** Kotlin Coroutines, `StateFlow`, `SharedFlow`.
+- **Bluetooth Low Energy:** Triển khai hàng đợi `GattQueue` tuần tự hóa các tác vụ đọc/ghi/cccd để ngăn chặn triệt để lỗi xung đột GATT Status 133.
+- **Bộ giải mã nhị phân:** Bộ parser thuần Kotlin không phụ thuộc framework Android, tốc độ giải mã cực nhanh.
 
 ---
 
-## 📡 Jikong (JK) Protocol Specifications
+## 📡 Đặc Tả Giao Thức Jikong (JK-BMS BLE)
 
-The app communicates with JK-BMS hardware over BLE GATT:
-
-| Parameter | Specification |
+| Thông số | Giá trị quy chuẩn |
 |---|---|
 | **Service UUID** | `0000ffe0-0000-1000-8000-00805f9b34fb` (`0xFFE0`) |
 | **Characteristic UUID** | `0000ffe1-0000-1000-8000-00805f9b34fb` (`0xFFE1`) |
-| **Properties** | Read, Write Without Response, Notify |
-| **Notification Descriptor** | Client Characteristic Configuration Descriptor (`0x2902`) |
-| **Frame Preamble** | `0x55 0xAA 0xEB 0x90` |
-| **Telemetry Frame Size** | `300 bytes` (CRC at index 299) |
-| **Checksum Formula** | Modulo-256 additive checksum: `Sum(bytes[0..298]) & 0xFF` |
+| **Thuộc tính** | Read, Write Without Response, Notify |
+| **Notification Descriptor** | CCCD `00002902-0000-1000-8000-00805f9b34fb` (`0x2902`) |
+| **Tiền tố khung (Preamble)** | `0x55 0xAA 0xEB 0x90` |
+| **Độ dài khung dữ liệu** | `300 bytes` (Byte kiểm tra CRC tại index 299) |
+| **Công thức Checksum** | Modulo-256 additive: `Tổng các byte từ 0 đến 298 & 0xFF` |
 
-### Protocol Version Dynamic Offsets
-
-The parser automatically detects protocol versions from Frame Byte 4:
-- **`0x01` (JK04):** Base frame offsets (HW <= 3.0).
-- **`0x02` (JK02 24S):** Base frame offsets (HW 6.0 to 10.x, up to 24 cells).
-- **`0x03` (JK02 32S):** Dynamic `+32 bytes` offset shift for hardware supporting up to 32 cells (HW >= 11.0).
+### Tự động nhận diện phiên bản phần cứng (Hardware Version)
+- **`0x01` (JK04):** Phiên bản phần cứng $\le 3.0$ (Base offset).
+- **`0x02` (JK02 24S):** Phiên bản phần cứng $6.0 \rightarrow 10.x$ (Base offset, hỗ trợ tối đa 24 cell).
+- **`0x03` (JK02 32S):** Phiên bản phần cứng $\ge 11.0$ (Tự động dịch chuyển dynamic offset $+32\text{ bytes}$, hỗ trợ tối đa 32 cell).
 
 ---
 
-## 📂 Project Structure
+## 📂 Cấu Trúc Thư Mục Dự Án
 
 ```
 com.example.bms_skul9x/
-├── BmsApplication.kt                   # Application container & DI initialization
-├── MainActivity.kt                     # Single Activity host & runtime permissions
+├── BmsApplication.kt                   # Khởi tạo DI và App Container
+├── MainActivity.kt                     # Activity chính & Xin quyền BLE runtime
 ├── data/
-│   ├── ble/                            # Core Bluetooth Low Energy Engine
-│   │   ├── BleConnectionManager.kt     # GATT lifecycle, MTU & auto-reconnect
-│   │   ├── BleScanner.kt               # Low-latency BLE peripheral scanner
-│   │   ├── GattQueue.kt                # Serialized FIFO queue for GATT operations
-│   │   ├── GattUuids.kt                # Service, Characteristic & CCCD UUIDs
-│   │   └── model/                      # BleDeviceItem, BleConnectionState, ReconnectStatus
+│   ├── ble/                            # Trình quản lý Bluetooth Low Energy
+│   │   ├── BleConnectionManager.kt     # Kết nối GATT, MTU & Auto-reconnect
+│   │   ├── BleScanner.kt               # Quét thiết bị BLE độ trễ thấp
+│   │   ├── GattQueue.kt                # Hàng đợi tuần tự hóa tác vụ GATT
+│   │   ├── GattUuids.kt                # UUID Service, Characteristic & CCCD
+│   │   └── model/                      # Trạng thái kết nối, model thiết bị
 │   ├── mock/
-│   │   └── MockJkBmsEngine.kt          # Virtual 300B binary telemetry synthesizer
-│   ├── protocol/                       # Pure Kotlin Binary Protocol Engine
-│   │   ├── JkChecksum.kt               # Modulo-256 additive checksum calculator
-│   │   ├── JkCommandBuilder.kt         # Frame builders for query & switch commands
-│   │   ├── JkFrameParser.kt            # High-performance 300-byte frame decoder
-│   │   ├── JkPacketAssembler.kt        # BLE MTU chunk reassembler (20B/128B -> 300B)
+│   │   └── MockJkBmsEngine.kt          # Trình giả lập khung truyền 300B JK-BMS
+│   ├── protocol/                       # Bộ giải mã nhị phân giao thức JK
+│   │   ├── JkChecksum.kt               # Tính toán & kiểm tra Modulo-256 CRC
+│   │   ├── JkCommandBuilder.kt         # Tạo byte lệnh truy vấn & toggle switch
+│   │   ├── JkFrameParser.kt            # Giải mã khung 300 bytes sang Model dữ liệu
+│   │   ├── JkPacketAssembler.kt        # Ghép mảnh gói tin BLE (20B/128B -> 300B)
 │   │   └── model/                      # JkBmsTelemetry, CellVoltage, Alarms, SwitchState
 │   └── repository/
-│       └── BmsRepositoryImpl.kt        # Concrete repository unifying BLE & Mock streams
+│       └── BmsRepositoryImpl.kt        # Hiện thực Repository hợp nhất BLE & Simulator
 ├── domain/
 │   ├── repository/
-│   │   └── BmsRepository.kt            # Clean Domain repository interface
-│   └── usecase/                        # Single-responsibility use cases
+│   │   └── BmsRepository.kt            # Domain Interface trừu tượng hóa Repository
+│   └── usecase/                        # Các UseCase độc lập
 │       ├── ConnectBmsUseCase.kt
 │       ├── ControlBmsSwitchUseCase.kt
 │       ├── ObserveTelemetryUseCase.kt
 │       └── ScanDevicesUseCase.kt
 ├── ui/
-│   ├── components/                     # Reusable design system components
-│   ├── navigation/                     # Navigation Host & Screen Routes
+│   ├── components/                     # Các linh kiện UI tái sử dụng (Gauge, Card, Tile)
+│   ├── navigation/                     # Điều hướng màn hình (Scan <-> Dashboard)
 │   │   └── BmsNavHost.kt
 │   ├── screen/
-│   │   ├── dashboard/                  # Realtime Dashboard Screen & Cell Grid
+│   │   ├── dashboard/                  # Bảng điều khiển thời gian thực & Lưới Cell
 │   │   │   ├── BmsDashboardScreen.kt
 │   │   │   ├── BmsStatusSection.kt
 │   │   │   └── CellVoltagesGrid.kt
-│   │   └── scan/                       # Radar Device Scanner & Demo Mode
+│   │   └── scan/                       # Màn hình Radar quét thiết bị & Nút Demo Mode
 │   │       └── DeviceScanScreen.kt
-│   ├── theme/                          # Material 3 Color Palette & Typography
+│   ├── theme/                          # Bảng màu Material 3, Typography & Theme
 │   │   ├── Color.kt
 │   │   ├── Theme.kt
 │   │   └── Type.kt
-│   └── viewmodel/                      # Unidirectional State Management
-│       ├── BmsUiIntent.kt              # MVI User Action Intents
-│       ├── BmsUiState.kt               # Immutable UI State with derived metrics
-│       └── BmsViewModel.kt             # Main StateFlow orchestrator
+│   └── viewmodel/                      # Quản lý trạng thái MVI
+│       ├── BmsUiIntent.kt              # Các Intent hành động người dùng
+│       ├── BmsUiState.kt               # State bất biến chứa toàn bộ dữ liệu UI
+│       └── BmsViewModel.kt             # Xử lý Intent và phát StateFlow
 └── util/
-    └── BlePermissionHelper.kt          # Android 12+ runtime permission manager
+    └── BlePermissionHelper.kt          # Quản lý quyền Bluetooth trên Android 12+
 ```
 
 ---
 
-## 🚀 Getting Started & Build Instructions
+## 🚀 Hướng Dẫn Cài Đặt & Biên Dịch (Build)
 
-### Prerequisites
-- **Android Studio:** Koala / Ladybug or newer
-- **JDK:** Version 17+
-- **Android SDK:** Compile SDK `35`, Minimum SDK `26` (Android 8.0 Oreo)
+### Yêu cầu môi trường:
+- **Android Studio:** Bản Koala / Ladybug hoặc mới hơn.
+- **JDK:** Java 17 trở lên.
+- **Android SDK:** Compile SDK `35`, Target SDK `35`, Min SDK `26` (Android 8.0 Oreo).
 
-### Building from Source
+### Các bước biên dịch:
 
-1. **Clone the repository:**
+1. **Clone repository:**
    ```bash
    git clone https://github.com/skul9x/BMS-skul9x.git
    cd BMS-skul9x
    ```
 
-2. **Run the complete unit & integration test suite:**
+2. **Chạy bộ kiểm thử tự động (Unit & Integration Tests):**
    ```bash
    ./gradlew testDebugUnitTest
    ```
 
-3. **Build the Debug APK:**
+3. **Biên dịch file APK Debug:**
    ```bash
    ./gradlew assembleDebug
    ```
-   The compiled APK will be generated at:
+   File APK sau khi build nằm tại đường dẫn:
    `app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
-## 🧪 Testing & Verification
+## 🧪 Kiểm Thử & Đảm Bảo Chất Lượng
 
-The project includes an extensive test suite covering:
-- **Unit Tests:** Modulo-256 CRC validation, frame parser offset shifts (JK04, JK02_24S, JK02_32S), command byte builders, and cell delta statistics.
-- **Packet Assembly Tests:** Chunk fragmentation and reassembly across variable MTU sizes (20B, 128B, mixed).
-- **Stress Test:** End-to-end continuous decoding of **10,000 frames (150,000 chunks)** with 100% success rate and zero memory leaks.
-- **End-to-End Tests:** Full reactive pipeline verification from mock BLE chunk generation to `BmsUiState` and switch control dispatching.
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Dự án được bảo đảm bởi hệ thống kiểm thử toàn diện:
+- **Kiểm thử giao thức:** Xác minh thuật toán tính Modulo-256 CRC, tự động dịch chuyển offset 32S, đóng gói byte lệnh điều khiển.
+- **Kiểm thử ghép mảnh MTU:** Mô phỏng tiếp nhận các mảnh gói tin ngẫu nhiên (20B, 50B, 128B) và ghép thành công khung 300 bytes hoàn chỉnh.
+- **Stress Test hiệu năng cao:** Xử lý liên tục **10.000 khung truyền (150.000 mảnh gói tin BLE)** với tỷ lệ thành công 100%, không rò rỉ bộ nhớ.
+- **Kiểm thử tích hợp End-to-End:** Kiểm tra toàn bộ luồng từ lúc khởi tạo giả lập BLE đến khi hiển thị chính xác lên `BmsUiState` và điều khiển đóng cắt switch.
 
 ---
 
-*Engineered with precision for DIY solar, EV, and home energy storage battery systems.*
+## 📄 Giấy Phép (License)
+
+Dự án được phát hành theo giấy phép mã nguồn mở [MIT License](LICENSE).
+
+---
+
+*Thiết kế chuyên dụng cho các hệ thống lưu trữ năng lượng mặt trời (Solar ESS), xe điện (EV) và pin lưu trữ DIY.*

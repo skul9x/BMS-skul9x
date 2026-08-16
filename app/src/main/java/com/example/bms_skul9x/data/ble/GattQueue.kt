@@ -1,8 +1,11 @@
 package com.example.bms_skul9x.data.ble
 
+import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
@@ -52,9 +55,12 @@ class GattQueue(
         activeDeferred = deferred
         activeOperationName = name
 
+        Log.d(TAG, "Executing GATT operation: $name (timeout: ${timeoutMs}ms)")
+
         try {
             val initiated = action()
             if (!initiated) {
+                Log.w(TAG, "GATT operation '$name' failed to initiate (action returned false)")
                 return@withLock Result.failure(
                     IllegalStateException("GATT operation '$name' failed to initiate (action returned false)")
                 )
@@ -63,11 +69,20 @@ class GattQueue(
             val result = withTimeout(timeoutMs) {
                 deferred.await()
             }
+            Log.d(TAG, "GATT operation '$name' completed successfully")
             @Suppress("UNCHECKED_CAST")
             Result.success(result as T)
         } catch (e: TimeoutCancellationException) {
+            Log.w(TAG, "GATT operation '$name' timed out after ${timeoutMs}ms")
             Result.failure(TimeoutException("GATT operation '$name' timed out after ${timeoutMs}ms"))
+        } catch (e: CancellationException) {
+            if (!currentCoroutineContext().isActive) {
+                throw e
+            }
+            Log.w(TAG, "GATT operation '$name' cancelled: ${e.message}")
+            Result.failure(e)
         } catch (e: Throwable) {
+            Log.w(TAG, "GATT operation '$name' failed with error: ${e.message}", e)
             Result.failure(e)
         } finally {
             activeDeferred = null
@@ -79,13 +94,20 @@ class GattQueue(
      * Completes the currently executing GATT operation with the provided [result].
      */
     fun completeCurrent(result: Any? = Unit): Boolean {
-        return activeDeferred?.complete(result) ?: false
+        val opName = activeOperationName
+        val completed = activeDeferred?.complete(result) ?: false
+        if (completed) {
+            Log.d(TAG, "completeCurrent: '$opName' marked completed")
+        }
+        return completed
     }
 
     /**
      * Fails the currently executing GATT operation with the provided [error].
      */
     fun failCurrent(error: Throwable): Boolean {
+        val opName = activeOperationName
+        Log.w(TAG, "failCurrent: '$opName' failed with: ${error.message}")
         return activeDeferred?.completeExceptionally(error) ?: false
     }
 
@@ -93,12 +115,17 @@ class GattQueue(
      * Cancels any currently pending GATT operation and resets the queue state.
      */
     fun clear(cause: Throwable = CancellationException("GATT queue cleared")) {
+        val opName = activeOperationName
+        if (opName != null) {
+            Log.d(TAG, "clear: cancelling active operation '$opName' (reason: ${cause.message})")
+        }
         activeDeferred?.completeExceptionally(cause)
         activeDeferred = null
         activeOperationName = null
     }
 
     companion object {
+        private const val TAG = "GattQueue"
         const val DEFAULT_GATT_TIMEOUT_MS = 10_000L
     }
 }

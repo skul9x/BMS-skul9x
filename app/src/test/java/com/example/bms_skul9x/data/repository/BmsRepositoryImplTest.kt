@@ -85,8 +85,7 @@ class BmsRepositoryImplTest {
         frame[4] = protocolByte
         frame[5] = 0x01 // Frame counter
 
-        val version = JkProtocolVersion.fromByte(protocolByte)
-        val offset = version.offsetShift
+        val offset = 32
 
         // Cell Voltages (6 + i*2)
         for (i in cellVoltagesMv.indices) {
@@ -221,22 +220,19 @@ class BmsRepositoryImplTest {
             packetAssembler = packetAssembler,
             dispatcher = testDispatcher,
             scope = backgroundScope,
-            defaultPollingIntervalMs = 1000L
+            defaultPollingIntervalMs = 1000L,
+            timeProvider = { testScheduler.currentTime }
         )
         coEvery { bleConnectionManager.sendCommand(any()) } returns Result.success(Unit)
 
         // Transition connectionState to Ready
         connectionStateFlow.value = BleConnectionState.Ready
-        testScheduler.advanceTimeBy(50) // immediate first query
+        testScheduler.advanceTimeBy(50) // immediate first query (96 and 97)
 
         coVerify(atLeast = 1) { bleConnectionManager.sendCommand(any()) }
 
-        // Advance by 1000ms -> should trigger another query
-        testScheduler.advanceTimeBy(1050)
-        coVerify(atLeast = 2) { bleConnectionManager.sendCommand(any()) }
-
-        // Advance by another 1000ms
-        testScheduler.advanceTimeBy(1050)
+        // Advance by 10500ms -> exceeds STREAM_IDLE_TIMEOUT_MS (10s), should trigger watchdog query
+        testScheduler.advanceTimeBy(10500)
         coVerify(atLeast = 3) { bleConnectionManager.sendCommand(any()) }
     }
 

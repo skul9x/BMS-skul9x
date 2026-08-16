@@ -115,12 +115,18 @@ class MockBleConnectionManagerTest {
         testScheduler.advanceTimeBy(50)
         assertThat(connectionManager.connectionState.value).isEqualTo(BleConnectionState.Authenticating)
 
-        // 5. Auth Success Ack from device
+        // 5. Characteristic write response for Auth Password Frame
+        @Suppress("DEPRECATION")
+        every { characteristic.value } returns byteArrayOf()
+        connectionManager.gattCallback.onCharacteristicWrite(gatt, characteristic, BluetoothGatt.GATT_SUCCESS)
+        testScheduler.advanceTimeBy(50)
+
+        // 6. Auth Success Ack from device
         val authAck = byteArrayOf(0x55.toByte(), 0xAA.toByte(), 0xEB.toByte(), 0x90.toByte(), 0x05, 0x00)
         connectionManager.gattCallback.onCharacteristicChanged(gatt, characteristic, authAck)
         testScheduler.advanceUntilIdle()
 
-        // 6. Final state must be Ready
+        // 7. Final state must be Ready
         assertThat(connectionManager.connectionState.value).isEqualTo(BleConnectionState.Ready)
         assertThat(connectionManager.reconnectStatus.value).isEqualTo(ReconnectStatus.Idle)
     }

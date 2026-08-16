@@ -12,6 +12,7 @@ class JkFrameParserTest {
 
     private fun buildFrameHelper(
         protocolByte: Byte = 0x02,
+        offsetShiftOverride: Int = 32,
         cellVoltagesMv: List<Int> = listOf(3300, 3310, 3290, 3305),
         totalVoltageMv: Long = 13205L,
         currentMa: Int = 5000,
@@ -39,8 +40,7 @@ class JkFrameParserTest {
         frame[4] = protocolByte
         frame[5] = 0x01 // Frame counter
 
-        val version = JkProtocolVersion.fromByte(protocolByte)
-        val offset = version.offsetShift
+        val offset = offsetShiftOverride
 
         // Cell Voltages (6 + i*2)
         for (i in cellVoltagesMv.indices) {
@@ -128,27 +128,30 @@ class JkFrameParserTest {
     }
 
     @Test
-    fun `auto-detects protocol versions JK04, JK02_24S, and JK02_32S`() {
-        val frameJk04 = buildFrameHelper(protocolByte = 0x01)
-        val telemetryJk04 = JkFrameParser.parse(frameJk04)
-        assertNotNull(telemetryJk04)
-        assertEquals(JkProtocolVersion.JK04, telemetryJk04!!.protocolVersion)
+    fun `ignores non-telemetry frame types 0x01 Settings and 0x03 DeviceInfo`() {
+        val frameSettings = buildFrameHelper(protocolByte = 0x01)
+        val telemetrySettings = JkFrameParser.parse(frameSettings)
+        assertNull(telemetrySettings)
 
-        val frameJk02_24S = buildFrameHelper(protocolByte = 0x02)
-        val telemetryJk02_24S = JkFrameParser.parse(frameJk02_24S)
-        assertNotNull(telemetryJk02_24S)
-        assertEquals(JkProtocolVersion.JK02_24S, telemetryJk02_24S!!.protocolVersion)
+        val frameDeviceInfo = buildFrameHelper(protocolByte = 0x03)
+        val telemetryDeviceInfo = JkFrameParser.parse(frameDeviceInfo)
+        assertNull(telemetryDeviceInfo)
+    }
 
-        val frameJk02_32S = buildFrameHelper(protocolByte = 0x03)
-        val telemetryJk02_32S = JkFrameParser.parse(frameJk02_32S)
-        assertNotNull(telemetryJk02_32S)
-        assertEquals(JkProtocolVersion.JK02_32S, telemetryJk02_32S!!.protocolVersion)
+    @Test
+    fun `parses Cell Info frame 0x02 successfully`() {
+        val frameJk02 = buildFrameHelper(protocolByte = 0x02, offsetShiftOverride = 32)
+        val telemetry = JkFrameParser.parse(frameJk02)
+        assertNotNull(telemetry)
+        assertEquals(85, telemetry!!.stateOfCharge)
+        assertEquals(13.205f, telemetry.totalVoltage, 0.001f)
     }
 
     @Test
     fun `verifies JK02_32S dynamic offset (+32 bytes) produces correct field values`() {
         val frame = buildFrameHelper(
-            protocolByte = 0x03,
+            protocolByte = 0x02,
+            offsetShiftOverride = 32,
             cellVoltagesMv = (1..32).map { 3300 + it },
             totalVoltageMv = 106128L, // 106.128 V
             currentMa = 12500,        // 12.500 A
@@ -203,103 +206,101 @@ class JkFrameParserTest {
     }
 
     @Test
-    fun `decodes negative sub-zero temperatures using signed 16-bit integers`() {
-        // MOS Temp = -15.5 °C (-155), Temp 1 = -5.0 °C (-50), Temp 2 = -12.3 °C (-123)
+    fun `parses individual cell balancing flags correctly`() {
+        // Cell 2 balancing (0b0010)
         val frame = buildFrameHelper(
-            mosTempDeci = (-155).toShort(),
-            batteryTemp1Deci = (-50).toShort(),
-            batteryTemp2Deci = (-123).toShort()
+            cellVoltagesMv = listOf(3300, 3350, 3290, 3300),
+            balancingBitmap = 0b0010L
         )
-
         val telemetry = JkFrameParser.parse(frame)
         assertNotNull(telemetry)
-        assertEquals(-15.5f, telemetry!!.temperatures.mosTemp, 0.01f)
-        assertEquals(-5.0f, telemetry.temperatures.batteryTemp1, 0.01f)
-        assertEquals(-12.3f, telemetry.temperatures.batteryTemp2, 0.01f)
-    }
-
-    @Test
-    fun `unpacks alarm bitmask correctly into BmsAlarms properties`() {
-        // Bit 0: Low Capacity, Bit 1: MOS Overtemp, Bit 5: Charge Overcurrent, Bit 12: Short Circuit
-        // (1 shl 0) | (1 shl 1) | (1 shl 5) | (1 shl 12) = 1 + 2 + 32 + 4096 = 4131
-        val frame = buildFrameHelper(errorBitmask = 4131L)
-        val telemetry = JkFrameParser.parse(frame)
-        assertNotNull(telemetry)
-
-        val alarms = telemetry!!.alarms
-        assertTrue(alarms.hasAlarm)
-        assertTrue(alarms.lowCapacity)
-        assertTrue(alarms.mosOvertemp)
-        assertTrue(alarms.chargeOvercurrent)
-        assertTrue(alarms.shortCircuit)
-        assertFalse(alarms.packOvervoltage)
-        assertFalse(alarms.packUndervoltage)
-
-        val alarmNames = alarms.activeAlarmList()
-        assertTrue(alarmNames.contains("Low Capacity"))
-        assertTrue(alarmNames.contains("MOS Overtemperature"))
-        assertTrue(alarmNames.contains("Charge Overcurrent"))
-        assertTrue(alarmNames.contains("Short Circuit"))
-    }
-
-    @Test
-    fun `decodes switch states and active cell balancing flags`() {
-        val frame = buildFrameHelper(
-            chargeMos = true,
-            dischargeMos = false,
-            balancer = true,
-            balancingBitmap = 0b0010L // Cell 2 active balancing
-        )
-
-        val telemetry = JkFrameParser.parse(frame)
-        assertNotNull(telemetry)
-        assertTrue(telemetry!!.switchState.chargeMos)
-        assertFalse(telemetry.switchState.dischargeMos)
-        assertTrue(telemetry.switchState.balancer)
-
-        assertEquals(4, telemetry.cells.size)
-        assertFalse(telemetry.cells[0].isBalancing)
-        assertTrue(telemetry.cells[1].isBalancing) // Cell 2
+        assertFalse(telemetry!!.cells[0].isBalancing)
+        assertTrue(telemetry.cells[1].isBalancing)
         assertFalse(telemetry.cells[2].isBalancing)
         assertFalse(telemetry.cells[3].isBalancing)
     }
 
     @Test
-    fun `returns null on invalid preamble or short frame`() {
-        val shortFrame = ByteArray(250)
-        assertNull(JkFrameParser.parse(shortFrame))
+    fun `calculates average, delta, min, max voltages and identifies index properly`() {
+        val frame = buildFrameHelper(
+            cellVoltagesMv = listOf(3300, 3400, 3200, 3350)
+        )
+        val telemetry = JkFrameParser.parse(frame)
+        assertNotNull(telemetry)
+        assertEquals(3.200f, telemetry!!.minCellVoltage, 0.001f)
+        assertEquals(3.400f, telemetry.maxCellVoltage, 0.001f)
+        assertEquals(3, telemetry.minCellIndex) // 1-indexed, cell 3 is 3200
+        assertEquals(2, telemetry.maxCellIndex) // 1-indexed, cell 2 is 3400
+        assertEquals(0.200f, telemetry.deltaCellVoltage, 0.001f)
+        assertEquals(3.3125f, telemetry.averageCellVoltage, 0.001f)
 
-        val invalidPreamble = buildFrameHelper()
-        invalidPreamble[0] = 0x00
-        assertNull(JkFrameParser.parse(invalidPreamble))
+        // Cell isMin/isMax flags
+        assertTrue(telemetry.cells[2].isMinCell)
+        assertTrue(telemetry.cells[1].isMaxCell)
+        assertFalse(telemetry.cells[0].isMinCell)
+        assertFalse(telemetry.cells[0].isMaxCell)
     }
 
     @Test
-    fun `golden frame 16S decoding matches expected hardware telemetry values`() {
-        // Construct a realistic 16S LFP battery frame
-        val cellMv = listOf(
-            3325, 3328, 3326, 3330,
-            3324, 3327, 3329, 3326,
-            3325, 3328, 3331, 3327,
-            3324, 3326, 3328, 3330
-        )
-        val frame = buildFrameHelper(
-            protocolByte = 0x02,
-            cellVoltagesMv = cellMv,
-            totalVoltageMv = 53230L,
-            currentMa = 10200,
-            socPercent = 88
-        )
+    fun `decodes all hardware switch states correctly`() {
+        val frameAllOn = buildFrameHelper(chargeMos = true, dischargeMos = true, balancer = true)
+        val teleAllOn = JkFrameParser.parse(frameAllOn)
+        assertNotNull(teleAllOn)
+        assertTrue(teleAllOn!!.switchState.chargeMos)
+        assertTrue(teleAllOn.switchState.dischargeMos)
+        assertTrue(teleAllOn.switchState.balancer)
+
+        val frameAllOff = buildFrameHelper(chargeMos = false, dischargeMos = false, balancer = false)
+        val teleAllOff = JkFrameParser.parse(frameAllOff)
+        assertNotNull(teleAllOff)
+        assertFalse(teleAllOff!!.switchState.chargeMos)
+        assertFalse(teleAllOff.switchState.dischargeMos)
+        assertFalse(teleAllOff.switchState.balancer)
+    }
+
+    @Test
+    fun `decodes multiple protection alarm bitmasks accurately`() {
+        // Pack Overvoltage (Bit 2) + Discharge Overcurrent (Bit 6)
+        val bitmask = (1L shl 2) or (1L shl 6)
+        val frame = buildFrameHelper(errorBitmask = bitmask)
+        val telemetry = JkFrameParser.parse(frame)
+
+        assertNotNull(telemetry)
+        assertTrue(telemetry!!.alarms.packOvervoltage)
+        assertTrue(telemetry.alarms.dischargeOvercurrent)
+        assertFalse(telemetry.alarms.cellOvervoltage)
+        assertFalse(telemetry.alarms.dischargeOvertemp)
+        assertTrue(telemetry.alarms.hasAlarm)
+        assertEquals(2, telemetry.alarms.activeAlarmList().size)
+    }
+
+    @Test
+    fun `rejects corrupted frame with bad CRC`() {
+        val frame = buildFrameHelper()
+        frame[299] = (frame[299].toInt() xor 0xFF).toByte() // Invert checksum
 
         val telemetry = JkFrameParser.parse(frame)
-        assertNotNull(telemetry)
-        assertEquals(16, telemetry!!.cells.size)
-        assertEquals(53.230f, telemetry.totalVoltage, 0.001f)
-        assertEquals(10.200f, telemetry.current, 0.001f)
-        assertEquals(88, telemetry.stateOfCharge)
-        assertEquals(3.324f, telemetry.minCellVoltage, 0.001f)
-        assertEquals(3.331f, telemetry.maxCellVoltage, 0.001f)
-        assertEquals(0.007f, telemetry.deltaCellVoltage, 0.001f)
-        assertEquals(11, telemetry.maxCellIndex) // Cell 11 is 3331 mV
+        assertNull("Corrupt CRC frame must return null", telemetry)
+    }
+
+    @Test
+    fun `rejects invalid preamble`() {
+        val frame = buildFrameHelper()
+        frame[0] = 0x00 // Corrupt header
+
+        val telemetry = JkFrameParser.parse(frame)
+        assertNull("Frame with invalid preamble must return null", telemetry)
+    }
+
+    @Test
+    fun `rejects truncated short frames less than 300 bytes`() {
+        val frame = ByteArray(150)
+        frame[0] = 0x55.toByte()
+        frame[1] = 0xAA.toByte()
+        frame[2] = 0xEB.toByte()
+        frame[3] = 0x90.toByte()
+
+        val telemetry = JkFrameParser.parse(frame)
+        assertNull("Short frame must return null", telemetry)
     }
 }

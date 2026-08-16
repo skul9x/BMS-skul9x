@@ -67,6 +67,7 @@ android {
         compose = true
     }
     testOptions {
+        unitTests.isReturnDefaultValues = true
         unitTests.all {
             it.maxHeapSize = "2048m"
             it.jvmArgs("-XX:+EnableDynamicAgentLoading")

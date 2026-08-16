@@ -11,6 +11,7 @@ import com.example.bms_skul9x.data.protocol.JkCommandBuilder
 import com.example.bms_skul9x.data.protocol.JkFrameParser
 import com.example.bms_skul9x.data.protocol.JkPacketAssembler
 import com.example.bms_skul9x.data.protocol.model.JkBmsTelemetry
+import com.example.bms_skul9x.data.protocol.model.JkDeviceInfo
 import com.example.bms_skul9x.domain.repository.BmsRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +37,8 @@ class BmsRepositoryImpl(
     private val mockEngine: MockJkBmsEngine = MockJkBmsEngine(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val scope: CoroutineScope = CoroutineScope(dispatcher + SupervisorJob()),
-    private var defaultPollingIntervalMs: Long = DEFAULT_POLLING_INTERVAL_MS
+    private var defaultPollingIntervalMs: Long = DEFAULT_POLLING_INTERVAL_MS,
+    private val timeProvider: () -> Long = System::currentTimeMillis
 ) : BmsRepository {
 
     override val discoveredDevices: StateFlow<List<BleDeviceItem>> = bleScanner.discoveredDevices
@@ -51,11 +53,17 @@ class BmsRepositoryImpl(
     private val _telemetryFlow = MutableStateFlow<JkBmsTelemetry?>(null)
     override val telemetryFlow: StateFlow<JkBmsTelemetry?> = _telemetryFlow.asStateFlow()
 
+    private val _deviceInfoFlow = MutableStateFlow<JkDeviceInfo?>(null)
+    override val deviceInfoFlow: StateFlow<JkDeviceInfo?> = _deviceInfoFlow.asStateFlow()
+
     @Volatile
     private var isPollingActive = true
 
     @Volatile
     private var isDemoMode = false
+
+    @Volatile
+    private var lastFrameArrivalTimestamp: Long = 0L
 
     private var pollingJob: Job? = null
     private var demoJob: Job? = null
@@ -96,11 +104,16 @@ class BmsRepositoryImpl(
     }
 
     private fun processIncomingChunk(chunk: ByteArray) {
+        lastFrameArrivalTimestamp = timeProvider()
         val fullFrame = packetAssembler.feed(chunk)
         if (fullFrame != null) {
             val telemetry = JkFrameParser.parse(fullFrame)
             if (telemetry != null) {
                 _telemetryFlow.value = telemetry
+            }
+            val deviceInfo = JkFrameParser.parseDeviceInfo(fullFrame)
+            if (deviceInfo != null) {
+                _deviceInfoFlow.value = deviceInfo
             }
         }
     }
@@ -157,8 +170,11 @@ class BmsRepositoryImpl(
             }
             return Result.success(Unit)
         }
-        val requestBytes = JkCommandBuilder.buildCellInfoRequest()
-        return bleConnectionManager.sendCommand(requestBytes)
+        val request96 = JkCommandBuilder.buildCellInfoRequest()
+        val result96 = bleConnectionManager.sendCommand(request96)
+        val request97 = JkCommandBuilder.buildDeviceInfoRequest()
+        bleConnectionManager.sendCommand(request97)
+        return result96
     }
 
     override suspend fun toggleChargeMos(enable: Boolean): Result<Unit> {
@@ -279,14 +295,18 @@ class BmsRepositoryImpl(
 
     private fun startPollingInternal() {
         pollingJob?.cancel()
-        pollingJob = scope.launch {
-            // Trigger an initial query immediately
+        lastFrameArrivalTimestamp = timeProvider()
+        pollingJob = scope.launch(dispatcher) {
+            // Step 1: Initial query once to request settings and device info
             sendQueryTelemetryCommand()
 
+            // Step 2: Idle watchdog loop
             while (isActive) {
-                delay(defaultPollingIntervalMs)
-                if (connectionState.value == BleConnectionState.Ready) {
+                delay(WATCHDOG_CHECK_INTERVAL_MS)
+                val now = timeProvider()
+                if (now - lastFrameArrivalTimestamp >= STREAM_IDLE_TIMEOUT_MS) {
                     sendQueryTelemetryCommand()
+                    lastFrameArrivalTimestamp = now
                 }
             }
         }
@@ -300,5 +320,7 @@ class BmsRepositoryImpl(
     companion object {
         const val DEFAULT_POLLING_INTERVAL_MS = 1000L
         const val MIN_POLLING_INTERVAL_MS = 200L
+        const val STREAM_IDLE_TIMEOUT_MS = 10000L
+        const val WATCHDOG_CHECK_INTERVAL_MS = 2000L
     }
 }

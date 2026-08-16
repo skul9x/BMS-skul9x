@@ -5,6 +5,7 @@ import com.example.bms_skul9x.data.ble.model.BleConnectionState
 import com.example.bms_skul9x.data.ble.model.BleDeviceItem
 import com.example.bms_skul9x.data.ble.model.ReconnectStatus
 import com.example.bms_skul9x.data.protocol.model.JkBmsTelemetry
+import com.example.bms_skul9x.data.protocol.model.JkDeviceInfo
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -37,6 +38,11 @@ interface BmsRepository {
      * Real-time decoded JK-BMS telemetry data stream.
      */
     val telemetryFlow: StateFlow<JkBmsTelemetry?>
+
+    /**
+     * Real-time decoded JK-BMS device info / metadata stream.
+     */
+    val deviceInfoFlow: StateFlow<JkDeviceInfo?>
 
     /**
      * Starts low-latency BLE scan for nearby JK-BMS devices.

@@ -12,12 +12,15 @@ import com.example.bms_skul9x.ui.viewmodel.BmsViewModel
 import com.google.common.truth.Truth.assertThat
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -30,8 +33,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class EndToEndBmsIntegrationTest {
 
-    private val testDispatcher = StandardTestDispatcher()
-    private val testScope = TestScope(testDispatcher)
+    private lateinit var testDispatcher: TestDispatcher
+    private lateinit var repoScope: CoroutineScope
 
     private val mockBleScanner = mockk<BleScanner>(relaxed = true)
     private val mockBleConnectionManager = mockk<BleConnectionManager>(relaxed = true)
@@ -39,24 +42,27 @@ class EndToEndBmsIntegrationTest {
     private val incomingDataFlow = MutableSharedFlow<ByteArray>(extraBufferCapacity = 100)
     private val connectionStateFlow = MutableStateFlow<BleConnectionState>(BleConnectionState.Disconnected)
 
-    private val mockEngine = MockJkBmsEngine(
-        cellCount = 16,
-        baseCellVoltageMv = 3320,
-        baseCurrentMa = 12500,
-        stateOfCharge = 85,
-        totalCapacityMah = 100_000L,
-        remainingCapacityMah = 85_000L,
-        chargeMos = true,
-        dischargeMos = true,
-        balancer = true
-    )
-
+    private lateinit var mockEngine: MockJkBmsEngine
     private lateinit var repository: BmsRepositoryImpl
     private lateinit var viewModel: BmsViewModel
 
     @Before
     fun setUp() {
+        testDispatcher = StandardTestDispatcher()
+        repoScope = CoroutineScope(testDispatcher + SupervisorJob())
         Dispatchers.setMain(testDispatcher)
+
+        mockEngine = MockJkBmsEngine(
+            cellCount = 16,
+            baseCellVoltageMv = 3320,
+            baseCurrentMa = 12500,
+            stateOfCharge = 85,
+            totalCapacityMah = 100_000L,
+            remainingCapacityMah = 85_000L,
+            chargeMos = true,
+            dischargeMos = true,
+            balancer = true
+        )
 
         every { mockBleScanner.discoveredDevices } returns MutableStateFlow(emptyList())
         every { mockBleScanner.isScanning } returns MutableStateFlow(false)
@@ -69,7 +75,7 @@ class EndToEndBmsIntegrationTest {
             packetAssembler = JkPacketAssembler(),
             mockEngine = mockEngine,
             dispatcher = testDispatcher,
-            scope = testScope
+            scope = repoScope
         )
 
         viewModel = BmsViewModel(repository)
@@ -78,6 +84,7 @@ class EndToEndBmsIntegrationTest {
     @After
     fun tearDown() {
         repository.disconnect()
+        repoScope.cancel()
         Dispatchers.resetMain()
     }
 
@@ -115,6 +122,8 @@ class EndToEndBmsIntegrationTest {
         assertThat(state.maxCellIndex).isAtLeast(1)
         assertThat(state.maxCellVoltage).isGreaterThan(state.minCellVoltage)
         assertThat(state.averageCellVoltage).isWithin(0.1f).of(3.320f)
+
+        repository.disconnect()
     }
 
     @Test
@@ -140,6 +149,8 @@ class EndToEndBmsIntegrationTest {
         val stateAfterBalancerOff = viewModel.uiState.value
         assertThat(stateAfterBalancerOff.telemetry?.switchState?.balancer).isFalse()
         assertThat(stateAfterBalancerOff.telemetry?.cells?.none { it.isBalancing }).isTrue()
+
+        repository.disconnect()
     }
 
     @Test
